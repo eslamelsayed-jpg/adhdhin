@@ -1,3 +1,9 @@
+analyzer:
+  exclude:
+    # Vendored so the minute-rounding convention can be set per authority.
+    # Its own lints are not ours to fix.
+    - packages/**
+
 # This file configures the analyzer, which statically analyzes Dart code to
 # check for errors, warnings, and lints.
 #

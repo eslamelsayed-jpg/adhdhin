@@ -14,12 +14,15 @@ import 'package:flutter_test/flutter_test.dart';
 /// Renders each screen at a phone-shaped viewport and writes a PNG next to this
 /// test. Run with `flutter test test/screens_test.dart --update-goldens`; the
 /// images land in test/screens/ for a human to look at.
+late Places _places;
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();
-    await PrayerEngine.init();
-    await Places.load();
+    PrayerEngine.init();
+    final places = await Places.load();
+    _places = places;
   });
 
   Future<void> shoot(WidgetTester tester, String name, Widget child,
@@ -50,11 +53,11 @@ void main() {
   });
 
   testWidgets('home', (t) async {
-    await shoot(t, '02-home', const HomeScreen());
+    await shoot(t, '02-home', HomeScreen(places: _places));
   });
 
   testWidgets('location', (t) async {
-    await shoot(t, '03-location', const LocationScreen());
+    await shoot(t, '03-location', LocationScreen(places: _places));
   });
 
   testWidgets('about', (t) async {
