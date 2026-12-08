@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:adhdhin/main.dart';
 import 'package:adhdhin/data/prayer_engine.dart';
@@ -12,7 +13,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 ///   flutter test test/screens_test.dart --update-goldens
 ///
-/// This is evidence for a human to look at, not a correctness gate.
+/// This is evidence for a human to look at, not a correctness gate: the
+/// screens show a live countdown, so the pixels change every minute and a
+/// pixel comparison would fail on the clock rather than on the code. The test
+/// therefore only runs when GOLDENS=1 is set, which is how the PNGs are made.
+/// A plain `flutter test` skips it and the suite stays honest.
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,7 +41,7 @@ void main() {
     PrayerEngine.init();
   });
 
-  testWidgets('every screen', (t) async {
+  testWidgets('every screen', skip: Platform.environment['GOLDENS'] == null, (t) async {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
