@@ -129,8 +129,6 @@ class _M {
   static const double panelBorder = 0.7;
 
   static const double iconRingSize = 81;
-  static const double iconRingStroke = 0.7;
-  static const double iconInset = 3;
   static const double panelTopToIcon = 20.8;
 
   static const double nameSize = 56;
