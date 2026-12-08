@@ -14,6 +14,27 @@ import 'places.dart';
 class PrayerMethods {
   PrayerMethods._();
 
+  /// Which minute convention each authority publishes with.
+  ///
+  /// Checked against the authority's own table on 2026-12-08, both Egyptian
+  /// cities: rounding to nearest reproduces 9 of the 12 published minutes,
+  /// truncating reproduces 8 and breaks Fajr and Maghrib in Alexandria, so
+  /// Egypt rounds to nearest. The three remaining minutes are a sub-minute
+  /// difference in the underlying computation, not a rounding rule: our exact
+  /// instants sit up to about 40 s from theirs, so no single rule can land on
+  /// both sides of the boundary. Calibrating their constants is a separate job.
+  static MinuteRounding roundingFor(String countryIso) {
+    switch (countryIso) {
+      case 'EG':
+      case 'SD':
+        return MinuteRounding.nearest;
+      default:
+        // Unverified authorities err late: never show a prayer before it has
+        // entered. Each one gets set to its own convention once checked.
+        return MinuteRounding.up;
+    }
+  }
+
   static const Map<String, CalculationMethod> _byCountry = {
     // Nile valley
     'EG': CalculationMethod.egyptian,
@@ -146,6 +167,7 @@ class PrayerEngine {
     final now = onDate ?? DateTime.now();
     final localDay = tz.TZDateTime.from(now, location);
 
+    CalendarUtil.rounding = PrayerMethods.roundingFor(place.countryIso);
     final params = PrayerMethods.methodFor(place.countryIso).getParameters();
     params.madhab = PrayerMethods.madhabFor(place.countryIso);
     params.highLatitudeRule = highLatitudeRuleFor(place.lat);
