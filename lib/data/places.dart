@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'bundle_io.dart' if (dart.library.ui) 'bundle_ui.dart' as bundle;
 
 /// The three levels the picker offers for every country on earth.
 enum PlaceKind { country, region, city }
@@ -99,9 +99,9 @@ class Places {
   static Future<Places> load() async {
     if (_instance != null) return _instance!;
     final results = await Future.wait([
-      rootBundle.loadString('assets/data/countries.tsv'),
-      rootBundle.loadString('assets/data/regions.tsv'),
-      rootBundle.loadString('assets/data/cities.tsv'),
+      bundle.loadString('assets/data/countries.tsv'),
+      bundle.loadString('assets/data/regions.tsv'),
+      bundle.loadString('assets/data/cities.tsv'),
     ]);
     return _instance = Places.fromTsv(results[0], results[1], results[2]);
   }
