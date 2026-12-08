@@ -1,0 +1,226 @@
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/tokens.dart';
+import '../../data/place_store.dart';
+import '../../data/places.dart';
+import '../../data/prayer_engine.dart';
+import '../../widgets/primitives.dart';
+import '../about/about_screen.dart';
+import '../location/location_screen.dart';
+
+/// The fourth tab: the settings, and the way into About.
+class MoreScreen extends StatefulWidget {
+  const MoreScreen({super.key, required this.places});
+
+  final Places places;
+
+  @override
+  State<MoreScreen> createState() => _MoreScreenState();
+}
+
+class _MoreScreenState extends State<MoreScreen> {
+  Place? _place;
+  bool _auto = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _place = PlaceStore.instance.place.value;
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _auto = prefs.getBool('auto') ?? true);
+  }
+
+  Future<void> _pickPlace() async {
+    final choice = await Navigator.of(context).push<LocationChoice>(
+      MaterialPageRoute(builder: (_) => LocationScreen(places: widget.places)),
+    );
+    if (choice == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (choice.useDevice) {
+      await prefs.setBool('auto', true);
+    } else {
+      final place = choice.place!;
+      await prefs.setBool('auto', false);
+      await prefs.setString('place', jsonEncode(place.toJson()));
+    }
+    if (!mounted) return;
+    setState(() => _auto = choice.useDevice);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final place = _place;
+    final method = place == null
+        ? ''
+        : (PrayerMethods.arabicName[PrayerMethods.methodFor(place.countryIso)] ?? '');
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: T.background),
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(T.pagePadding, 14, T.pagePadding, 24),
+          children: <Widget>[
+            const Text(
+              'المزيد',
+              style: TextStyle(
+                fontFamily: T.arabic,
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                color: T.textPrimary,
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 14),
+            _row(
+              icon: Icons.place_outlined,
+              title: 'الموقع',
+              subtitle: place == null
+                  ? 'جارٍ التحديد'
+                  : '${place.displayName} · ${_auto ? 'يتبع الجهاز' : 'اختيار يدوي'}',
+              onTap: _pickPlace,
+            ),
+            const Hairline(color: T.dividerFull),
+            _row(
+              icon: Icons.calculate_outlined,
+              title: 'طريقة الحساب',
+              subtitle: place == null ? '' : '$method · تتبع بلد الموقع',
+              onTap: () => _explain(
+                context,
+                'طريقة الحساب',
+                'لكل بلد طريقتها في حساب الفجر والعشاء، والتطبيق يستخدم طريقة '
+                    'الهيئة الرسمية في بلد الموقع. في مصر: الهيئة المصرية العامة '
+                    'للمساحة، في السعودية: أم القرى، في تركيا: رئاسة الشؤون الدينية. '
+                    'الوقت المعروض يتبع الجدول المنشور في البلد نفسه.',
+              ),
+            ),
+            const Hairline(color: T.dividerFull),
+            _row(
+              icon: Icons.notifications_active_outlined,
+              title: 'الأذان والإشعارات',
+              subtitle: 'التنبيه يحتاج إذنًا من النظام حتى يصل والتطبيق مغلق',
+              onTap: () => _explain(
+                context,
+                'الأذان والإشعارات',
+                'التطبيق يجدول الأذان لكل صلاة. بعض الهواتف توقف التطبيقات في '
+                    'الخلفية لتوفير البطارية، فيحتاج التطبيق إلى استثناء من تحسين '
+                    'البطارية وإلى السماح بالإشعارات، وإلا لن يصل الأذان والتطبيق مغلق.',
+              ),
+            ),
+            const Hairline(color: T.dividerFull),
+            _row(
+              icon: Icons.info_outline,
+              title: 'عن التطبيق',
+              subtitle: 'أذِّن · الإصدار 1.0.0',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AboutScreen()),
+              ),
+            ),
+            const Hairline(color: T.dividerFull),
+            const SizedBox(height: 20),
+            const Text(
+              'أذِّن مجاني بالكامل، بدون إعلانات ولا نسخة مدفوعة، وبدون أي '
+              'تتبّع للاستخدام.',
+              style: TextStyle(
+                fontFamily: T.arabic,
+                fontSize: 10.5,
+                color: T.textMuted,
+                height: 1.7,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        child: Row(
+          children: <Widget>[
+            Icon(icon, size: 21, color: T.goldDim),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontFamily: T.arabic,
+                      fontSize: 15,
+                      color: T.textPrimary,
+                      height: 1.3,
+                    ),
+                  ),
+                  if (subtitle.isNotEmpty)
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontFamily: T.arabic,
+                        fontSize: 10.5,
+                        color: T.textMuted,
+                        height: 1.5,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const Chevron(width: 8, height: 14, stroke: 1.4, color: T.chevronMuted),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _explain(BuildContext context, String title, String body) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: T.surface,
+      showDragHandle: true,
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              title,
+              style: const TextStyle(
+                fontFamily: T.arabic,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: T.gold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              body,
+              style: const TextStyle(
+                fontFamily: T.arabic,
+                fontSize: 12.5,
+                color: T.textPrimary,
+                height: 1.8,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

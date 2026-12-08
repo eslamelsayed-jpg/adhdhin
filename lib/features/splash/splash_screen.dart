@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/tokens.dart';
 import '../../data/places.dart';
 import '../../widgets/mihrab.dart';
-import '../home/home_screen.dart';
+import '../shell/app_shell.dart';
 
 /// Opening screen, shown once per cold start (not when the app comes back from
 /// the background, because this route is only built when the process starts).
@@ -44,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 450),
-        pageBuilder: (_, _, _) => HomeScreen(places: places),
+        pageBuilder: (_, _, _) => AppShell(places: places),
         transitionsBuilder: (_, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
       ),
