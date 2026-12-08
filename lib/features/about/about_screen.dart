@@ -138,7 +138,7 @@ class _M {
 
   static const double latinNameSize = 9;
   static const double latinNameSpacing = 2.6;
-  static const double nameToLatin = 24;
+  static const double nameToLatin = 16;
 
   static const double latinToRule = 12;
   static const double nameRule = 40;
