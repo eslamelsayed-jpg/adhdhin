@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sampled from the locked launcher icon; the adaptive foreground fills the
+         whole canvas, so this colour only shows during launcher animations. -->
+    <color name="ic_launcher_background">#1A6A4E</color>
+    <color name="brand_background">#0E1812</color>
+</resources>
