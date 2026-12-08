@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:adhdhin/main.dart';
 import 'package:adhdhin/data/prayer_engine.dart';
+import 'package:adhdhin/features/location/location_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +58,18 @@ void main() {
     }
     await _shot(t, '02-home');
 
+    // The place in the header opens the picker, which is the screen with the
+    // search field.
+    await t.tap(find.text('القاهرة').first);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 900));
+    await _shot(t, '02b-location');
+    // Back to the shell. The picker has no back button of its own to tap, so
+    // the route is popped directly.
+    Navigator.of(t.element(find.byType(LocationScreen))).pop();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 700));
+
     await _tap(t, 'المواقيت');
     await _shot(t, '03-month');
 
@@ -102,6 +115,7 @@ Future<void> _loadFonts() async {
       'IBMPlexSansArabic-Bold.ttf',
     ],
     'Nastaliq': <String>['NotoNastaliqUrdu.ttf'],
+    'Uthmani': <String>['UthmanicHafs1Ver09.otf'],
     'MaterialIcons': <String>['MaterialIcons-Regular.otf'],
   };
   for (final entry in families.entries) {

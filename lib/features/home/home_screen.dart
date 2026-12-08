@@ -139,9 +139,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// One line of the timetable. The prayer that is coming is the only one in
   /// gold, so the eye lands on it first.
-  Widget _prayerRow(PrayerEntry e, PrayerEntry? next) {
-    final isNext = next != null && identical(e, next);
-    final color = isNext ? T.gold : T.textPrimary;
+  Widget _prayerRow(PrayerEntry e, PrayerEntry? next, {bool highlight = false}) {
+    final isNext = highlight || (next != null && identical(e, next));
+    // A prayer whose time has gone by is dimmed, so the eye can tell what is
+    // still ahead without reading every number.
+    final passed = e.at.isBefore(DateTime.now());
+    final color = isNext ? T.gold : (passed ? T.textMuted : T.textPrimary);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
@@ -369,6 +372,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final fajr = tomorrow.entries.first;
       next = (fajr, fajr.at.difference(now));
     }
+    // After Isha the next prayer is tomorrow's Fajr, which is not one of the
+    // rows on this page, so the list highlights today's Fajr row and the card
+    // says whose time it is showing.
+    final isTomorrowFajr = !day.entries.any((e) => identical(e, next!.$1));
     final country = widget.places.country(place.countryIso);
     final region = widget.places.region(place.countryIso, place.admin1);
     final subtitle = [
@@ -470,7 +477,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           const SizedBox(height: 6),
           Text(
-            next.$1.nameAr,
+            isTomorrowFajr ? 'فجر الغد' : next.$1.nameAr,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: T.arabic,
@@ -518,7 +525,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             children: [
               for (var i = 0; i < day.entries.length; i++) ...[
-                _prayerRow(day.entries[i], next.$1),
+                _prayerRow(day.entries[i], next.$1,
+                    highlight: isTomorrowFajr && i == 0),
                 if (i < day.entries.length - 1)
                   const Hairline(color: T.dividerFull),
               ],

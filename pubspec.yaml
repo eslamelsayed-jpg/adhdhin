@@ -51,3 +51,10 @@ flutter:
       fonts:
         - asset: assets/fonts/NotoNastaliqUrdu.ttf
           weight: 400
+    # A mushaf face for Quranic text. Nastaliq is a display hand: its harakat
+    # sit at the wrong angles and crowd each other, so the verse is set in
+    # KFGQPC Uthmanic Script HAFS instead.
+    - family: Uthmani
+      fonts:
+        - asset: assets/fonts/UthmanicHafs1Ver09.otf
+          weight: 400

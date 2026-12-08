@@ -32,6 +32,9 @@ class T {
   static const String arabic = 'PlexArabic';
   static const String nastaliq = 'Nastaliq';
 
+  /// Mushaf face for Quranic text; see pubspec.
+  static const String uthmani = 'Uthmani';
+
   // ---- shared metrics
   static const double pagePadding = 20;
   static const double hairline = 0.7;
