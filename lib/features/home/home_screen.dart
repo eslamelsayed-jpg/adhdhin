@@ -7,6 +7,8 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/tokens.dart';
 import '../../data/locator.dart';
+import '../../data/hijri_date.dart';
+import '../../data/place_store.dart';
 import '../../data/places.dart';
 import '../../data/prayer_engine.dart';
 import '../../widgets/primitives.dart';
@@ -74,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     place ??= await Locator.devicePlace(widget.places);
     place ??= widget.places.defaultPlace;
+    PlaceStore.instance.set(place);
     if (!mounted) return;
     setState(() {
       _place = place;
@@ -110,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final place = choice.place!;
     await prefs.setBool('auto', false);
     await prefs.setString('place', jsonEncode(place.toJson()));
+    PlaceStore.instance.set(place);
     if (!mounted) return;
     setState(() {
       _place = place;
@@ -210,6 +214,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           fontSize: 11.5,
                           color: T.textMuted,
                           height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        HijriDate.fromGregorian(
+                          DateTime.now(),
+                          shift: _prefs?.getInt('hijri_shift') ?? 0,
+                        ).label,
+                        style: const TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 11.5,
+                          color: T.goldDim,
+                          height: 1.6,
                         ),
                       ),
                     ],
