@@ -8,7 +8,6 @@ import 'package:adhdhin/features/about/about_screen.dart';
 import 'package:adhdhin/features/adhan/adhan_playing_screen.dart';
 import 'package:adhdhin/features/adhan/prayer_adhan_screen.dart';
 import 'package:adhdhin/features/home/home_screen.dart';
-import 'package:adhdhin/features/muezzin/muezzin_screen.dart';
 import 'package:adhdhin/features/qibla/qibla_screen.dart';
 import 'package:adhdhin/main.dart';
 import 'package:flutter/services.dart';
@@ -125,7 +124,6 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    debugPrint('LIST: ' + t.widgetList<Text>(find.byType(Text)).map((w) => w.data).whereType<String>().take(14).join(' | '));
     expect(find.text('على الجهاز'), findsWidgets,
         reason: 'no row showed as already downloaded');
     expect(
