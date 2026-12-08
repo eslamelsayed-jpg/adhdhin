@@ -294,7 +294,7 @@ class _MihrabPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: _M.englishToVersion),
                   const Text(
-                    'الإصدار 1.0.0',
+                    'الإصدار 1.0.1',
                     style: TextStyle(
                       fontFamily: T.arabic,
                       fontSize: _M.versionSize,
