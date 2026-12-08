@@ -50,7 +50,8 @@ app.*.map.json
 # Adhan / dua audio. These recordings come from third-party hosts and their
 # rights are not settled: they are never committed, they are injected into the
 # APK at build time from a local folder.
-assets/audio/
+assets/audio/*
+!assets/audio/.gitkeep
 assets/voices/
 *.mp3
 *.m4a
