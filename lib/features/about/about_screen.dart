@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/tokens.dart';
+import '../../widgets/brand_mark.dart';
 import '../../widgets/primitives.dart';
 
 /// About screen, rebuilt from the locked mockup (design/about-mihrab-glow.png).
@@ -78,9 +79,9 @@ class AboutScreen extends StatelessWidget {
                     const SizedBox(height: _M.ruleToSignature),
                     const Center(
                       child: Text(
-                        'صنع بواسطة إسلام السيد',
+                        'صُنع بواسطة إسلام السيد',
                         style: TextStyle(
-                          fontFamily: T.nastaliq,
+                          fontFamily: T.arabic,
                           fontSize: _M.signatureSize,
                           color: T.gold,
                           height: 1.6,
@@ -90,7 +91,7 @@ class AboutScreen extends StatelessWidget {
                     const SizedBox(height: _M.signatureToYear),
                     const Center(
                       child: Text(
-                        '1448 H · 2026',
+                        '1448 هـ · 2026 م',
                         style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: _M.yearSize,
@@ -137,7 +138,7 @@ class _M {
 
   static const double latinNameSize = 9;
   static const double latinNameSpacing = 2.6;
-  static const double nameToLatin = 4;
+  static const double nameToLatin = 24;
 
   static const double latinToRule = 12;
   static const double nameRule = 40;
@@ -243,24 +244,9 @@ class _MihrabPanel extends StatelessWidget {
               padding: const EdgeInsets.only(top: _M.panelTopToIcon),
               child: Column(
                 children: [
-                  Container(
-                    width: _M.iconRingSize,
-                    height: _M.iconRingSize,
-                    padding: const EdgeInsets.all(_M.iconInset),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: T.iconRing,
-                        width: _M.iconRingStroke,
-                      ),
-                    ),
-                    child: ClipOval(
-                      child: Image.asset(
-                        'assets/branding/app_icon.png',
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
+                  // Drawn, not loaded: the same mark the opening screen shows,
+                  // so it renders identically everywhere and at any size.
+                  BrandMark(size: _M.iconRingSize),
                   const SizedBox(height: _M.iconToName),
                   const Text(
                     'أذِّن',
@@ -268,7 +254,9 @@ class _MihrabPanel extends StatelessWidget {
                       fontFamily: T.nastaliq,
                       fontSize: _M.nameSize,
                       color: T.gold,
-                      height: 1.0,
+                      // Nastaliq hangs well below its baseline; a tight line
+                      // height lets it collide with the Latin name underneath.
+                      height: 1.45,
                     ),
                   ),
                   const SizedBox(height: _M.nameToLatin),
