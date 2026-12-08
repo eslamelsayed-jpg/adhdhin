@@ -54,7 +54,19 @@ class HijriDate {
   static DateTime startOfMonth(int year, int month, {int shift = 0}) {
     init();
     final today = DateTime.now();
+    // Walk backwards first: the month the calendar is showing has usually
+    // already started, and walking forward from today would only ever find a
+    // month that has not begun yet and fall through to today's date. A year
+    // and a half of days covers every month of this Hijri year and the next.
     var probe = DateTime(today.year, today.month, today.day);
+    for (var i = 0; i < 800; i++) {
+      final c = HijriCalendar.fromDate(probe);
+      if (c.hYear == year && c.hMonth == month && c.hDay == 1) {
+        return probe.add(Duration(days: shift));
+      }
+      probe = probe.subtract(const Duration(days: 1));
+    }
+    probe = DateTime(today.year, today.month, today.day);
     for (var i = 0; i < 800; i++) {
       final c = HijriCalendar.fromDate(probe);
       if (c.hYear == year && c.hMonth == month && c.hDay == 1) {
@@ -65,11 +77,17 @@ class HijriDate {
     return today;
   }
 
-  /// How many days the given Hijri month has.
+  /// How many days the given Hijri month has, measured between the first day
+  /// of this month and the first day of the next one.
   static int lengthOfMonth(int year, int month) {
     init();
     final start = startOfMonth(year, month);
-    final c = HijriCalendar.fromDate(start);
-    return c.lengthOfMonth;
+    final nextYear = month == 12 ? year + 1 : year;
+    final nextMonth = month == 12 ? 1 : month + 1;
+    final next = startOfMonth(nextYear, nextMonth);
+    final days = DateTime(next.year, next.month, next.day)
+        .difference(DateTime(start.year, start.month, start.day))
+        .inDays;
+    return days == 29 || days == 30 ? days : HijriCalendar.fromDate(start).lengthOfMonth;
   }
 }
