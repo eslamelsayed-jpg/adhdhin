@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -133,6 +134,203 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String _countdown(Duration d) {
     if (d.inHours > 0) return 'بعد ${d.inHours} س و ${d.inMinutes % 60} د';
     return 'بعد ${d.inMinutes} دقيقة';
+  }
+
+
+  /// One line of the timetable. The prayer that is coming is the only one in
+  /// gold, so the eye lands on it first.
+  Widget _prayerRow(PrayerEntry e, PrayerEntry? next) {
+    final isNext = next != null && identical(e, next);
+    final color = isNext ? T.gold : T.textPrimary;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      child: Row(
+        children: [
+          Text(
+            e.nameAr,
+            style: TextStyle(
+              fontFamily: T.arabic,
+              fontSize: 16,
+              fontWeight: isNext ? FontWeight.w600 : FontWeight.w400,
+              color: color,
+              height: 1.2,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            _fmt(e.at),
+            style: TextStyle(
+              fontFamily: T.arabic,
+              fontSize: 16,
+              fontWeight: isNext ? FontWeight.w600 : FontWeight.w400,
+              color: color,
+              height: 1.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Bearing from the place to the Kaaba, in degrees from true north.
+  double _qibla(Place place) {
+    const kaabaLat = 21.4225;
+    const kaabaLon = 39.8262;
+    final phi1 = place.lat * math.pi / 180;
+    final phi2 = kaabaLat * math.pi / 180;
+    final dLon = (kaabaLon - place.lon) * math.pi / 180;
+    final y = math.sin(dLon);
+    final x = math.cos(phi1) * math.tan(phi2) - math.sin(phi1) * math.cos(dLon);
+    final bearing = math.atan2(y, x) * 180 / math.pi;
+    return (bearing + 360) % 360;
+  }
+
+  /// The lower half of the screen: how far the wait to the next prayer has
+  /// run, where the qibla is from here, and how long the daylight lasts.
+  Widget _lowerHalf(Place place, PrayerDay day, (PrayerEntry, Duration)? next) {
+    if (next == null) return const SizedBox.shrink();
+    final entries = day.entries;
+    final index = entries.indexWhere((e) => identical(e, next.$1));
+    // Before today's Fajr there is no earlier prayer on this page, and after
+    // Isha the next one is tomorrow's Fajr, whose predecessor is tonight's
+    // Isha. Both cases still get a real span to measure.
+    final previous = index > 0
+        ? entries[index - 1]
+        : (index < 0 ? entries.last : null);
+    final span = previous == null
+        ? next.$2
+        : next.$1.at.difference(previous.at);
+    final elapsed = previous == null
+        ? Duration.zero
+        : DateTime.now().difference(previous.at);
+    final fraction = span.inSeconds <= 0
+        ? 0.0
+        : (elapsed.inSeconds / span.inSeconds).clamp(0.0, 1.0);
+    final sunrise = entries[1].at;
+    final maghrib = entries[4].at;
+    final daylight = maghrib.difference(sunrise);
+    final qibla = _qibla(place).round();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 11, 16, 13),
+          decoration: BoxDecoration(
+            color: T.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: T.dividerFull, width: 0.7),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'الوقت منذ ${previous?.nameAr ?? next.$1.nameAr}',
+                    style: const TextStyle(
+                      fontFamily: T.arabic,
+                      fontSize: 11.5,
+                      color: T.textMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'حتى ${next.$1.nameAr}',
+                    style: const TextStyle(
+                      fontFamily: T.arabic,
+                      fontSize: 11.5,
+                      color: T.textMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(
+                  value: fraction,
+                  minHeight: 3,
+                  backgroundColor: T.dividerFull,
+                  valueColor: const AlwaysStoppedAnimation<Color>(T.gold),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _tile(
+                label: 'اتجاه القبلة',
+                value: '$qibla°',
+                trailing: Transform.rotate(
+                  angle: qibla * math.pi / 180,
+                  child: const Icon(Icons.navigation_outlined, size: 18, color: T.goldDim),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _tile(
+                label: 'طول النهار',
+                value: '${daylight.inHours} س ${daylight.inMinutes % 60} د',
+                trailing: const Icon(Icons.wb_sunny_outlined, size: 18, color: T.goldDim),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _tile({
+    required String label,
+    required String value,
+    required Widget trailing,
+  }) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      decoration: BoxDecoration(
+        color: T.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: T.dividerFull, width: 0.7),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: T.arabic,
+                  fontSize: 11.5,
+                  color: T.textMuted,
+                  height: 1.4,
+                ),
+              ),
+              const Spacer(),
+              trailing,
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: T.arabic,
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              color: T.textPrimary,
+              height: 1.3,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -313,46 +511,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
         const SizedBox(height: 6),
         Expanded(
-          child: ListView.separated(
+          child: ListView(
             padding: const EdgeInsets.symmetric(
               horizontal: T.pagePadding,
               vertical: 4,
             ),
-            itemCount: day.entries.length,
-            separatorBuilder: (_, _) => const Hairline(color: T.dividerFull),
-            itemBuilder: (_, i) {
-              final e = day.entries[i];
-              final isNext = next != null && identical(e, next.$1);
-              final color = isNext ? T.gold : T.textPrimary;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Row(
-                  children: [
-                    Text(
-                      e.nameAr,
-                      style: TextStyle(
-                        fontFamily: T.arabic,
-                        fontSize: 16,
-                        fontWeight: isNext ? FontWeight.w600 : FontWeight.w400,
-                        color: color,
-                        height: 1.2,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      _fmt(e.at),
-                      style: TextStyle(
-                        fontFamily: T.arabic,
-                        fontSize: 16,
-                        fontWeight: isNext ? FontWeight.w600 : FontWeight.w400,
-                        color: color,
-                        height: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
+            children: [
+              for (var i = 0; i < day.entries.length; i++) ...[
+                _prayerRow(day.entries[i], next.$1),
+                if (i < day.entries.length - 1)
+                  const Hairline(color: T.dividerFull),
+              ],
+              const SizedBox(height: 12),
+              _lowerHalf(place, day, next),
+              const SizedBox(height: 10),
+            ],
           ),
         ),
         Padding(

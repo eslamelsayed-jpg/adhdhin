@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/tokens.dart';
 import '../../data/places.dart';
+import '../../widgets/brand_mark.dart';
 import '../../widgets/mihrab.dart';
 import '../shell/app_shell.dart';
 
@@ -60,49 +61,99 @@ class _SplashScreenState extends State<SplashScreen> {
         behavior: HitTestBehavior.opaque,
         child: DecoratedBox(
           decoration: const BoxDecoration(gradient: T.background),
-          child: SafeArea(
-            child: Center(
-              child: MihrabPanel(
-                width: 274,
-                height: 306.7,
-                glowOpacity: 0.34,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 81,
-                      height: 81,
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: T.iconRing, width: 0.7),
-                      ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/branding/app_icon.png',
-                          fit: BoxFit.cover,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // The arch is the screen. It runs from near the top edge to the
+              // bottom edge, so the opening reads as a doorway rather than a
+              // card floating in a dark field.
+              final archWidth = box.maxWidth * 0.92;
+              final archHeight = box.maxHeight * 0.88;
+              return Stack(
+                children: [
+                  Positioned(
+                    left: (box.maxWidth - archWidth) / 2,
+                    bottom: -1,
+                    width: archWidth,
+                    height: archHeight,
+                    child: MihrabPanel(
+                      width: archWidth,
+                      height: archHeight,
+                      glowOpacity: 0.30,
+                      glowAlignment: const Alignment(0, -0.35),
+                      glowRadius: 0.6,
+                      child: SizedBox.expand(
+                        child: Padding(
+                        // Everything sits below the curve: the arch's top half
+                        // circle is archWidth/2 tall, so the content starts
+                        // just under it.
+                        padding: EdgeInsets.only(
+                          top: archWidth * 0.40,
+                          left: 26,
+                          right: 26,
+                          bottom: 34,
+                        ),
+                        child: Column(
+                          children: [
+                            const BrandMark(size: 92),
+                            const SizedBox(height: 20),
+                            Text(
+                              'أذِّن',
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                fontFamily: T.nastaliq,
+                                fontSize: 52,
+                                height: 1.5,
+                                color: T.gold,
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+                            Text(
+                              'ADHDHIN',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                letterSpacing: 4.6,
+                                fontWeight: FontWeight.w500,
+                                color: T.gold.withValues(alpha: 0.55),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            Text(
+                              'أوقات الصلاة والأذان',
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.4,
+                                color: T.gold.withValues(alpha: 0.42),
+                              ),
+                            ),
+                            const Spacer(flex: 7),
+                            Container(
+                              width: 34,
+                              height: 0.7,
+                              color: T.gold.withValues(alpha: 0.30),
+                            ),
+                            const SizedBox(height: 30),
+                            const Text(
+                              'إِنَّ الصَّلَاةَ كَانَتْ عَلَى\nالْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا',
+                              textAlign: TextAlign.center,
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                fontFamily: T.nastaliq,
+                                fontSize: 18.5,
+                                height: 2.5,
+                                color: T.gold,
+                              ),
+                            ),
+                            const Spacer(flex: 1),
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 26),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 18),
-                      child: Text(
-                        'إِنَّ الصَّلَاةَ كَانَتْ عَلَى\nالْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا',
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          fontFamily: T.nastaliq,
-                          fontSize: 17,
-                          height: 2.05,
-                          color: T.gold,
-                        ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
