@@ -36,7 +36,11 @@ void main(List<String> args) {
       continue;
     }
     final place = match.first;
-    final day = PrayerEngine.forPlace(place, onDate: date);
+    // The date is the place's own calendar date, not the machine's: build
+    // noon in the place's zone so a machine in another timezone cannot shift
+    // the day and quietly change the numbers.
+    final onDate = tz.TZDateTime(tz.getLocation(place.tz), date.year, date.month, date.day, 12);
+    final day = PrayerEngine.forPlace(place, onDate: onDate);
     final times = [
       for (final e in day.entries)
         tz.TZDateTime.from(e.at, tz.getLocation(place.tz)),
