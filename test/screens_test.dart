@@ -1,91 +1,112 @@
-import 'package:adhdhin/data/places.dart';
+import 'dart:convert';
+
+import 'package:adhdhin/main.dart';
 import 'package:adhdhin/data/prayer_engine.dart';
-import 'package:adhdhin/features/about/about_screen.dart';
-import 'package:adhdhin/features/home/home_screen.dart';
-import 'package:adhdhin/features/location/location_screen.dart';
-import 'package:adhdhin/features/splash/splash_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Renders each screen at a phone-shaped viewport and writes a PNG next to this
-/// test. Run with `flutter test test/screens_test.dart --update-goldens`; the
-/// images land in test/screens/ for a human to look at.
-late Places _places;
-
+/// Renders the real app at a phone-shaped viewport and writes a PNG per screen
+/// into test/screens/. Run with:
+///
+///   flutter test test/screens_test.dart --update-goldens
+///
+/// This is evidence for a human to look at, not a correctness gate.
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    // The test harness has no location plugin, so the app is given a stored
+    // place instead of asking the device. Everything else is the real app.
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'auto': false,
+      'place': jsonEncode(<String, Object>{
+        'kind': 'city',
+        'cc': 'EG',
+        'a1': 'Cairo',
+        'en': 'Cairo',
+        'ar': 'القاهرة',
+        'lat': 30.0626,
+        'lon': 31.2497,
+        'tz': 'Africa/Cairo',
+        'pop': 9500000,
+      }),
+    });
     await _loadFonts();
     PrayerEngine.init();
-    final places = await Places.load();
-    _places = places;
   });
 
-  Future<void> shoot(WidgetTester tester, String name, Widget child,
-      {bool settle = true}) async {
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: child,
-    ));
-    if (settle) {
-      await tester.pump(const Duration(seconds: 3));
-    } else {
-      await tester.pump();
-    }
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('screens/$name.png'),
-    );
-  }
+  testWidgets('every screen', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
 
-  testWidgets('opening screen', (t) async {
-    await shoot(t, '01-opening', const SplashScreen(), settle: false);
-    // The opening screen leaves on a two second timer; let it fire so the test
-    // does not fail on a pending timer, and swallow whatever it navigates into.
+    await t.pumpWidget(const AdhdhinApp());
+    await t.pump(const Duration(milliseconds: 200));
+    await _shot(t, '01-opening');
+
+    // The opening screen leaves on its own after two seconds.
     await t.pump(const Duration(seconds: 3));
-    t.takeException();
-  });
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    await _shot(t, '02-home');
 
-  testWidgets('home', (t) async {
-    await shoot(t, '02-home', HomeScreen(places: _places));
-  });
+    await _tap(t, 'المواقيت');
+    await _shot(t, '03-month');
 
-  testWidgets('location', (t) async {
-    await shoot(t, '03-location', LocationScreen(places: _places));
-  });
+    // The Hijri calendar lives on the second tab inside المواقيت.
+    await t.tap(find.text('التقويم').last);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 900));
+    await _shot(t, '03b-hijri');
 
-  testWidgets('about', (t) async {
-    await shoot(t, '04-about', const AboutScreen());
+    await _tap(t, 'المؤذن');
+    await _shot(t, '04-muezzin');
+
+    await _tap(t, 'المزيد');
+    await _shot(t, '05-more');
+
+    await t.tap(find.text('عن التطبيق'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 900));
+    await _shot(t, '06-about');
   });
 }
 
-/// flutter_test starts with no fonts, so text renders as boxes unless the real
-/// ones are loaded here.
+Future<void> _tap(WidgetTester t, String label) async {
+  final target = find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.text(label),
+  );
+  await t.tap(target);
+  await t.pump();
+  await t.pump(const Duration(milliseconds: 900));
+}
+
+Future<void> _shot(WidgetTester t, String name) async {
+  await expectLater(find.byType(AdhdhinApp), matchesGoldenFile('screens/$name.png'));
+}
+
 Future<void> _loadFonts() async {
-  const families = {
-    'PlexArabic': [
+  const families = <String, List<String>>{
+    'PlexArabic': <String>[
       'IBMPlexSansArabic-Regular.ttf',
       'IBMPlexSansArabic-Medium.ttf',
       'IBMPlexSansArabic-SemiBold.ttf',
       'IBMPlexSansArabic-Bold.ttf',
     ],
-    'Nastaliq': ['NotoNastaliqUrdu.ttf'],
+    'Nastaliq': <String>['NotoNastaliqUrdu.ttf'],
+    'MaterialIcons': <String>['MaterialIcons-Regular.otf'],
   };
   for (final entry in families.entries) {
     final loader = FontLoader(entry.key);
     for (final file in entry.value) {
-      final data = await rootBundle.load('assets/fonts/$file');
-      loader.addFont(Future.value(data));
+      final path = entry.key == 'MaterialIcons'
+          ? 'fonts/$file'
+          : 'assets/fonts/$file';
+      final data = await rootBundle.load(path);
+      loader.addFont(Future<ByteData>.value(data));
     }
     await loader.load();
   }

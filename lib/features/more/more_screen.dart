@@ -29,7 +29,19 @@ class _MoreScreenState extends State<MoreScreen> {
   void initState() {
     super.initState();
     _place = PlaceStore.instance.place.value;
+    PlaceStore.instance.place.addListener(_onPlace);
     _load();
+  }
+
+  void _onPlace() {
+    if (!mounted) return;
+    setState(() => _place = PlaceStore.instance.place.value);
+  }
+
+  @override
+  void dispose() {
+    PlaceStore.instance.place.removeListener(_onPlace);
+    super.dispose();
   }
 
   Future<void> _load() async {

@@ -229,6 +229,8 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
     );
   }
 
+  /// 24-hour clock, the same one the home tab shows, so the two never
+  /// disagree and a column never wraps.
   static String _hhmm(DateTime at) =>
       '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
 

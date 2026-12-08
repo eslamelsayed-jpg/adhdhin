@@ -121,11 +121,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
+  /// 24-hour clock, the same as the timetable, so the two tabs never show the
+  /// same prayer in two different formats.
   String _fmt(DateTime at) {
     final t = tz.TZDateTime.from(at, tz.getLocation(_place!.tz));
-    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    final h = t.hour.toString().padLeft(2, '0');
     final m = t.minute.toString().padLeft(2, '0');
-    return '$h:$m ${t.hour < 12 ? 'ص' : 'م'}';
+    return '$h:$m';
   }
 
   String _countdown(Duration d) {
@@ -158,7 +160,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _body(Place place, PrayerDay day) {
     final now = DateTime.now();
-    final next = day.next(now);
+    var next = day.next(now);
+    if (next == null) {
+      // After Isha there is no prayer left today, so show tomorrow's Fajr
+      // rather than an empty space where the countdown belongs.
+      final tomorrow = PrayerEngine.forPlace(
+        place,
+        onDate: day.day.add(const Duration(hours: 36)),
+      );
+      final fajr = tomorrow.entries.first;
+      next = (fajr, fajr.at.difference(now));
+    }
     final country = widget.places.country(place.countryIso);
     final region = widget.places.region(place.countryIso, place.admin1);
     final subtitle = [
@@ -247,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         ),
         const SizedBox(height: 26),
-        if (next != null) ...[
+        ...[
           const Text(
             'الصلاة القادمة',
             textAlign: TextAlign.center,
