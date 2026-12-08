@@ -64,3 +64,7 @@ android/local.properties
 
 # Gazetteer build cache
 .build/
+
+# Fetched at build time, never committed
+assets/audio/*.mp3
+assets/data/bundled.json

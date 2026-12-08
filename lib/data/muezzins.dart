@@ -64,9 +64,23 @@ class MuezzinIndex {
     if (_loaded) return _all;
     final raw = await rootBundle.loadString('assets/data/muezzins.json');
     final map = jsonDecode(raw) as Map<String, dynamic>;
-    _all = (map['voices'] as List)
-        .map((e) => Muezzin.fromJson(e as Map<String, dynamic>))
-        .toList(growable: false);
+    var local = const <String, String>{};
+    try {
+      final b = jsonDecode(await rootBundle.loadString('assets/data/bundled.json'))
+          as Map<String, dynamic>;
+      local = (b['voices'] as Map).map((k, v) => MapEntry('$k', '$v'));
+    } catch (_) {
+      // nothing bundled in this build: every voice downloads on first pick
+    }
+    _all = (map['voices'] as List).map((e) {
+      final j = Map<String, dynamic>.from(e as Map<String, dynamic>);
+      final asset = local[j['id']];
+      if (asset != null) {
+        j['asset'] = asset;
+        j['bundled'] = true;
+      }
+      return Muezzin.fromJson(j);
+    }).toList(growable: false);
     _loaded = true;
     return _all;
   }

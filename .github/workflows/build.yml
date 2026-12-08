@@ -26,6 +26,8 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      - name: Fetch the bundled voices
+        run: dart run tool/fetch_voices.dart 60
       - run: flutter build apk --release --target-platform android-arm64
       - name: Size report
         run: |
