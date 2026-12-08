@@ -19,10 +19,24 @@ class PrayerMethods {
   /// Checked against the authority's own table on 2026-12-08, both Egyptian
   /// cities: rounding to nearest reproduces 9 of the 12 published minutes,
   /// truncating reproduces 8 and breaks Fajr and Maghrib in Alexandria, so
-  /// Egypt rounds to nearest. The three remaining minutes are a sub-minute
+  /// Egypt rounds to nearest. The remaining minutes are a sub-minute
   /// difference in the underlying computation, not a rounding rule: our exact
-  /// instants sit up to about 40 s from theirs, so no single rule can land on
-  /// both sides of the boundary. Calibrating their constants is a separate job.
+  /// instants sit within about half a minute of theirs, so no single rule can
+  /// land on both sides of the boundary.
+  ///
+  /// Dhuhr is the one exception and it is deliberate. Measured against the
+  /// authority's whole December 2026 Cairo table (31 days), their printed
+  /// Dhuhr sits 35 to 93 seconds earlier than the instant this engine computes
+  /// on every single day, median 64 s. Their solar-noon series is simply
+  /// earlier than the standard one; truncating their way reproduces 9 of the
+  /// 31 days and rounding reproduces none, so it is not a rounding convention.
+  /// A one-minute Egypt-only subtraction would match 24 of 31 days, but it
+  /// would put the shown minute up to 25 seconds before zawal, the sun passing
+  /// the meridian, on some days, and a time shown before zawal is invalid
+  /// rather than merely early. Matching a printed table never outranks that.
+  /// So Dhuhr keeps the later value on purpose: 1 to 2 minutes after the
+  /// printed minute, never before the prayer has entered. Do not "fix" this by
+  /// calibrating to the table.
   static MinuteRounding roundingFor(String countryIso) {
     switch (countryIso) {
       case 'EG':
@@ -126,12 +140,18 @@ class PrayerDay {
     required this.day,
     required this.entries,
     required this.method,
+    this.approximate = false,
   });
 
   final Place place;
   final tz.TZDateTime day;
   final List<PrayerEntry> entries;
   final CalculationMethod method;
+
+  /// True when the sun neither rose nor set on this date at this place, so
+  /// the times were computed at the nearest latitude that has a real night
+  /// and the screen has to say so.
+  final bool approximate;
 
   String get methodNameAr => PrayerMethods.arabicName[method] ?? '';
 
@@ -172,9 +192,25 @@ class PrayerEngine {
     params.madhab = PrayerMethods.madhabFor(place.countryIso);
     params.highLatitudeRule = highLatitudeRuleFor(place.lat);
 
-    final coordinates = Coordinates(place.lat, place.lon, validate: true);
     final components = DateComponents(localDay.year, localDay.month, localDay.day);
-    final times = PrayerTimes(coordinates, components, params);
+
+    // Inside the polar circles the sun can stay up or stay down for the whole
+    // day. Then there is no sunset to divide the night from, the angles have
+    // no solution, and the calculation cannot produce a number at all. Rather
+    // than throw at the user, the day is computed at the nearest latitude
+    // that does have a night, which is the rule high-latitude communities
+    // publish with, and the day is marked so the screen can say it is an
+    // approximation. This is the only place the app departs from the place's
+    // own coordinates, and it never happens in Egypt.
+    var approximate = false;
+    late final PrayerTimes times;
+    try {
+      times = PrayerTimes(Coordinates(place.lat, place.lon, validate: true), components, params);
+    } catch (_) {
+      approximate = true;
+      final fallbackLat = place.lat.isNegative ? -48.5 : 48.5;
+      times = PrayerTimes(Coordinates(fallbackLat, place.lon, validate: true), components, params);
+    }
 
     final entries = <PrayerEntry>[
       PrayerEntry('الفجر', times.fajr),
@@ -189,6 +225,7 @@ class PrayerEngine {
       day: tz.TZDateTime(location, localDay.year, localDay.month, localDay.day),
       entries: entries,
       method: params.method,
+      approximate: approximate,
     );
   }
 
