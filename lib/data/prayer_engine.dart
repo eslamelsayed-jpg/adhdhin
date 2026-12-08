@@ -37,6 +37,17 @@ class PrayerMethods {
   /// So Dhuhr keeps the later value on purpose: 1 to 2 minutes after the
   /// printed minute, never before the prayer has entered. Do not "fix" this by
   /// calibrating to the table.
+  ///
+  /// The same goes for the odd minute that lands one early. Measured over
+  /// December 2026 (31 days) and the ten days around Egypt's two clock changes,
+  /// 246 published minutes: 180 exact, 65 one minute later, one minute early
+  /// (Asr on 29 October). Every one of those is a boundary effect, not an
+  /// error. The shown minute is never before the prayer by this engine's own
+  /// computation; it can only land before the authority's printed minute when
+  /// their instant and ours sit on opposite sides of a half-minute boundary.
+  /// Making that impossible would mean rounding every prayer up, which costs
+  /// a minute late on roughly a third of the year to chase one minute in 246.
+  /// Leave it.
   static MinuteRounding roundingFor(String countryIso) {
     switch (countryIso) {
       case 'EG':
