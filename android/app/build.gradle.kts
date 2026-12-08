@@ -6,11 +6,15 @@ plugins {
 
 android {
     namespace = "app.islam.adhdhin"
-    compileSdk = flutter.compileSdkVersion
+    // 37 is the floor flutter_local_notifications 23 compiles against.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications needs Java 8+ library desugaring even
+        // when only immediate notifications are used.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -35,6 +39,10 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
 kotlin {

@@ -21,18 +21,30 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
 
-  late final List<Widget> _tabs = <Widget>[
-    HomeScreen(places: widget.places),
-    MonthScreen(places: widget.places),
-    const MuezzinScreen(),
-    MoreScreen(places: widget.places),
-  ];
+  /// Bumped every time the muezzin tab is opened, so the list re-reads which
+  /// voices are on the phone instead of showing what was true at app start.
+  int _muezzinEpoch = 0;
+
+  void _select(int i) {
+    setState(() {
+      if (i == 2 && _index != 2) _muezzinEpoch++;
+      _index = i;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: T.bgBottom,
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(
+        index: _index,
+        children: <Widget>[
+          HomeScreen(places: widget.places),
+          MonthScreen(places: widget.places),
+          MuezzinScreen(key: ValueKey<int>(_muezzinEpoch)),
+          MoreScreen(places: widget.places),
+        ],
+      ),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           backgroundColor: T.surface,
@@ -56,7 +68,7 @@ class _AppShellState extends State<AppShell> {
           height: 64,
           selectedIndex: _index,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          onDestinationSelected: _select,
           destinations: const <NavigationDestination>[
             NavigationDestination(
               icon: Icon(Icons.access_time_outlined),

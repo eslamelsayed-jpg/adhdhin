@@ -11,9 +11,12 @@ import '../../data/locator.dart';
 import '../../data/hijri_date.dart';
 import '../../data/place_store.dart';
 import '../../data/places.dart';
+import '../../data/next_prayer_notification.dart';
 import '../../data/prayer_engine.dart';
 import '../../widgets/primitives.dart';
 import '../about/about_screen.dart';
+import '../adhan/prayer_adhan_screen.dart';
+import '../qibla/qibla_screen.dart';
 import '../location/location_screen.dart';
 
 /// Today's prayer times for the chosen place.
@@ -24,6 +27,10 @@ import '../location/location_screen.dart';
 /// calculation method. A manual pick overrides that until the user asks for
 /// the device position again.
 class HomeScreen extends StatefulWidget {
+  /// Lets a widget test move the clock forward and watch the countdown move
+  /// with it; null in the app, which uses the device clock.
+  static DateTime Function()? debugNow;
+
   const HomeScreen({super.key, required this.places});
 
   final Places places;
@@ -38,13 +45,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _busy = true;
   SharedPreferences? _prefs;
   Timer? _ticker;
+  String _notified = '';
+
+  DateTime _now() => HomeScreen.debugNow?.call() ?? DateTime.now();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _init();
-    _ticker = Timer.periodic(const Duration(seconds: 30), (_) => _tick());
+    // Every second, because the countdown shows seconds: a timer that fires
+    // every half minute leaves the number sitting still long enough that it
+    // reads as frozen.
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
   @override
@@ -84,19 +97,50 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _day = PrayerEngine.forPlace(place!);
       _busy = false;
     });
+    _syncNotification();
+  }
+
+  /// Posts the ongoing "next prayer" line, and re-posts only when the prayer
+  /// it names changes. Android draws the remaining time itself from the
+  /// notification's timestamp, so nothing has to keep running for it to tick.
+  Future<void> _syncNotification() async {
+    final day = _day;
+    final place = _place;
+    if (day == null || place == null) return;
+    final location = tz.getLocation(place.tz);
+    final now = tz.TZDateTime.now(location);
+    for (final e in day.entries) {
+      if (e.at.isAfter(now)) {
+        final key = '${e.nameAr}-${e.at.millisecondsSinceEpoch}';
+        if (key == _notified) return;
+        _notified = key;
+        await NextPrayerNotification.instance
+            .show(prayerNameAr: e.nameAr, at: e.at);
+        return;
+      }
+    }
+    // Past Isha: the next call is tomorrow's Fajr.
+    final tomorrow = PrayerEngine.forPlace(place, onDate: day.day.add(const Duration(days: 1)));
+    final fajr = tomorrow.entries.first;
+    final key = 'غد-${fajr.nameAr}-${fajr.at.millisecondsSinceEpoch}';
+    if (key == _notified) return;
+    _notified = key;
+    await NextPrayerNotification.instance.show(prayerNameAr: 'فجر الغد', at: fajr.at);
   }
 
   /// Keeps the countdown and the day rollover honest without a rebuild storm.
   void _tick() {
     final day = _day;
     if (day == null || _place == null) return;
-    final now = DateTime.now();
+    final now = _now();
     final location = tz.getLocation(_place!.tz);
     final today = tz.TZDateTime.from(now, location);
     if (today.day != day.day.day || today.month != day.day.month) {
       setState(() => _day = PrayerEngine.forPlace(_place!));
+      _syncNotification();
     } else {
       setState(() {});
+      _syncNotification();
     }
   }
 
@@ -132,8 +176,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   String _countdown(Duration d) {
-    if (d.inHours > 0) return 'بعد ${d.inHours} س و ${d.inMinutes % 60} د';
-    return 'بعد ${d.inMinutes} دقيقة';
+    final s = d.inSeconds % 60;
+    if (d.inHours > 0) {
+      return 'بعد ${d.inHours} س و ${d.inMinutes % 60} د و $s ث';
+    }
+    if (d.inMinutes > 0) return 'بعد ${d.inMinutes} د و $s ث';
+    return 'بعد $s ث';
   }
 
 
@@ -143,9 +191,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final isNext = highlight || (next != null && identical(e, next));
     // A prayer whose time has gone by is dimmed, so the eye can tell what is
     // still ahead without reading every number.
-    final passed = e.at.isBefore(DateTime.now());
+    final passed = e.at.isBefore(_now());
     final color = isNext ? T.gold : (passed ? T.textMuted : T.textPrimary);
-    return Padding(
+    return GestureDetector(
+      key: Key('prayer-${e.nameAr}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PrayerAdhanScreen(prayerNameAr: e.nameAr),
+        ),
+      ),
+      child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         children: [
@@ -171,6 +227,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -205,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         : next.$1.at.difference(previous.at);
     final elapsed = previous == null
         ? Duration.zero
-        : DateTime.now().difference(previous.at);
+        : _now().difference(previous.at);
     final fraction = span.inSeconds <= 0
         ? 0.0
         : (elapsed.inSeconds / span.inSeconds).clamp(0.0, 1.0);
@@ -229,14 +286,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             children: [
               Row(
                 children: [
-                  Text(
+                  Flexible(
+                    child: Text(
                     'الوقت منذ ${previous?.nameAr ?? next.$1.nameAr}',
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: T.arabic,
                       fontSize: 11.5,
                       color: T.textMuted,
                       height: 1.4,
                     ),
+                  ),
                   ),
                   const Spacer(),
                   Text(
@@ -268,6 +328,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           children: [
             Expanded(
               child: _tile(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => QiblaScreen(place: place)),
+                ),
                 label: 'اتجاه القبلة',
                 value: '$qibla°',
                 trailing: Transform.rotate(
@@ -294,8 +357,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     required String label,
     required String value,
     required Widget trailing,
+    VoidCallback? onTap,
   }) {
-    return Container(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       decoration: BoxDecoration(
         color: T.surface,
@@ -307,22 +374,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         children: [
           Row(
             children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontFamily: T.arabic,
-                  fontSize: 11.5,
-                  color: T.textMuted,
-                  height: 1.4,
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: T.arabic,
+                    fontSize: 11.5,
+                    color: T.textMuted,
+                    height: 1.4,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 6),
               trailing,
             ],
           ),
           const SizedBox(height: 6),
           Text(
             value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontFamily: T.arabic,
               fontSize: 18,
@@ -332,6 +405,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -360,7 +434,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _body(Place place, PrayerDay day) {
-    final now = DateTime.now();
+    final now = _now();
     var next = day.next(now);
     if (next == null) {
       // After Isha there is no prayer left today, so show tomorrow's Fajr
@@ -436,7 +510,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       const SizedBox(height: 2),
                       Text(
                         HijriDate.fromGregorian(
-                          DateTime.now(),
+                          _now(),
                           shift: _prefs?.getInt('hijri_shift') ?? 0,
                         ).label,
                         style: const TextStyle(
@@ -502,6 +576,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           const SizedBox(height: 4),
           Text(
             _countdown(next.$2),
+            key: const Key('countdown'),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: T.arabic,

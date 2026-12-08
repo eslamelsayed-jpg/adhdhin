@@ -1,4 +1,3 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -54,21 +53,21 @@ class AboutScreen extends StatelessWidget {
                     const _LinkCard(
                       label: 'فيسبوك',
                       handle: 'eslam.elsayed.570',
-                      icon: FontAwesomeIcons.facebookF,
+                      icon: SocialMark.facebook,
                       url: 'https://www.facebook.com/eslam.elsayed.570',
                     ),
                     const SizedBox(height: _M.cardGap),
                     const _LinkCard(
                       label: 'إنستجرام',
                       handle: 'eslam._elsayed',
-                      icon: FontAwesomeIcons.instagram,
+                      icon: SocialMark.instagram,
                       url: 'https://www.instagram.com/eslam._elsayed',
                     ),
                     const SizedBox(height: _M.cardGap),
                     const _LinkCard(
                       label: 'لينكدإن',
                       handle: 'eslam-elsayed',
-                      icon: FontAwesomeIcons.linkedinIn,
+                      icon: SocialMark.linkedin,
                       url: 'https://www.linkedin.com/in/eslam-elsayed-249b7935b',
                     ),
                     const Spacer(),
@@ -284,7 +283,7 @@ class _MihrabPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: _M.taglineToEnglish),
                   const Text(
-                    'Every prayer, called on time',
+                    'مواقيتُ الصلاة والأذانُ في كلِّ مكان',
                     style: TextStyle(
                       fontFamily: T.arabic,
                       fontSize: _M.englishSize,
@@ -370,7 +369,7 @@ class _LinkCard extends StatelessWidget {
 
   final String label;
   final String handle;
-  final FaIconData icon;
+  final SocialMark icon;
   final String url;
 
   @override
@@ -397,7 +396,10 @@ class _LinkCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(_M.tileRadius),
                 ),
                 child: Center(
-                  child: FaIcon(icon, size: _M.tileGlyph, color: T.gold),
+                  child: CustomPaint(
+                    size: Size.square(_M.tileGlyph),
+                    painter: _SocialPainter(icon),
+                  ),
                 ),
               ),
               const SizedBox(width: _M.tileToText),
@@ -442,4 +444,85 @@ class _LinkCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The three marks, drawn as paths rather than taken from a glyph font.
+///
+/// A glyph font that is not fully bundled ships as an empty box, which is
+/// exactly what the first build showed; these are painted, so they cannot
+/// go missing at any size or in any build.
+enum SocialMark { facebook, instagram, linkedin }
+
+class _SocialPainter extends CustomPainter {
+  const _SocialPainter(this.mark);
+
+  final SocialMark mark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.09
+      ..color = T.gold;
+    final fill = Paint()..color = T.gold;
+
+    switch (mark) {
+      case SocialMark.facebook:
+        // A filled disc with the f cut out of it.
+        canvas.drawCircle(Offset(s / 2, s / 2), s * 0.48, fill);
+        final f = Path()
+          ..moveTo(s * 0.58, s * 0.78)
+          ..lineTo(s * 0.58, s * 0.44)
+          ..lineTo(s * 0.48, s * 0.44)
+          ..moveTo(s * 0.44, s * 0.56)
+          ..lineTo(s * 0.70, s * 0.56);
+        canvas.drawPath(
+          f,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = s * 0.11
+            ..strokeCap = StrokeCap.round
+            ..color = T.surface,
+        );
+        final hook = Path()
+          ..moveTo(s * 0.58, s * 0.44)
+          ..quadraticBezierTo(s * 0.74, s * 0.40, s * 0.74, s * 0.28);
+        canvas.drawPath(
+          hook,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = s * 0.11
+            ..strokeCap = StrokeCap.round
+            ..color = T.surface,
+        );
+      case SocialMark.instagram:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(s * 0.08, s * 0.08, s * 0.84, s * 0.84),
+            Radius.circular(s * 0.26),
+          ),
+          stroke,
+        );
+        canvas.drawCircle(Offset(s / 2, s / 2), s * 0.21, stroke);
+        canvas.drawCircle(Offset(s * 0.74, s * 0.26), s * 0.055, fill);
+      case SocialMark.linkedin:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(s * 0.08, s * 0.08, s * 0.84, s * 0.84),
+            Radius.circular(s * 0.18),
+          ),
+          fill,
+        );
+        final dot = Paint()..color = T.surface;
+        canvas.drawRect(Rect.fromLTWH(s * 0.26, s * 0.26, s * 0.09, s * 0.09), dot);
+        canvas.drawRect(Rect.fromLTWH(s * 0.26, s * 0.42, s * 0.09, s * 0.32), dot);
+        canvas.drawRect(Rect.fromLTWH(s * 0.44, s * 0.42, s * 0.09, s * 0.32), dot);
+        canvas.drawRect(Rect.fromLTWH(s * 0.44, s * 0.42, s * 0.28, s * 0.09), dot);
+        canvas.drawRect(Rect.fromLTWH(s * 0.63, s * 0.42, s * 0.09, s * 0.32), dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SocialPainter old) => old.mark != mark;
 }

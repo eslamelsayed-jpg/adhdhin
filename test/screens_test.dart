@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:adhdhin/main.dart';
+import 'package:adhdhin/data/adhan_player.dart';
 import 'package:adhdhin/data/prayer_engine.dart';
 import 'package:adhdhin/features/location/location_screen.dart';
 import 'package:flutter/services.dart';
@@ -89,6 +90,35 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 900));
     await _shot(t, '06-about');
+
+    // The two screens the owner asked to see before a release: one prayer's
+    // settings, and the voice list with a voice already on the phone next to
+    // ones that are not. The app is started fresh so the shots begin from the
+    // home screen rather than from wherever the tour above left off.
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump();
+    await t.pumpWidget(const AdhdhinApp());
+    await t.pump(const Duration(seconds: 3));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    await t.tap(find.byKey(const Key('prayer-الفجر')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 900));
+    await _shot(t, '07-fajr-settings');
+
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump();
+    AdhanPlayer.debugNoDisk = true;
+    AdhanPlayer.debugDownloaded = <String>{'makkah-haram'};
+    await t.pumpWidget(const AdhdhinApp());
+    await t.pump(const Duration(seconds: 3));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    await _tap(t, 'المؤذن');
+    await t.pump(const Duration(milliseconds: 400));
+    await _shot(t, '08-muezzin-list');
   });
 }
 

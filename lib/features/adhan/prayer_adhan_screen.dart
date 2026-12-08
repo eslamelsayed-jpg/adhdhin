@@ -1,0 +1,255 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/tokens.dart';
+import '../../data/adhan_player.dart';
+import '../../data/muezzins.dart';
+import '../../widgets/primitives.dart';
+import '../muezzin/muezzin_screen.dart';
+import 'adhan_playing_screen.dart';
+
+/// Everything about the call to one prayer, on one screen: hear it, change the
+/// voice, or turn the call off for this prayer alone.
+///
+/// The choice is stored per prayer, so Fajr can be called by one muezzin and
+/// Isha by another, which is how people actually want it.
+class PrayerAdhanScreen extends StatefulWidget {
+  const PrayerAdhanScreen({super.key, required this.prayerNameAr});
+
+  final String prayerNameAr;
+
+  @override
+  State<PrayerAdhanScreen> createState() => _PrayerAdhanScreenState();
+}
+
+class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
+  Muezzin? _voice;
+  bool _on = true;
+  bool _loaded = false;
+  String? _note;
+
+  String get _key => 'adhan.${widget.prayerNameAr}';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final voices = await MuezzinIndex.load();
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getString(_key) ?? prefs.getString('muezzin') ?? (voices.isEmpty ? '' : voices.first.id);
+    if (!mounted) return;
+    setState(() {
+      _voice = MuezzinIndex.byId(id) ?? (voices.isEmpty ? null : voices.first);
+      _on = prefs.getBool('$_key.on') ?? true;
+      _loaded = true;
+    });
+  }
+
+  Future<void> _preview() async {
+    final m = _voice;
+    if (m == null) return;
+    final ok = await AdhanPlayer.instance.play(m);
+    if (!mounted) return;
+    setState(() => _note = ok ? null : AdhanPlayer.instance.lastError);
+    if (ok) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AdhanPlayingScreen(muezzin: m, prayerNameAr: widget.prayerNameAr),
+        ),
+      );
+    }
+  }
+
+  Future<void> _setOn(bool v) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('$_key.on', v);
+    if (!mounted) return;
+    setState(() => _on = v);
+  }
+
+  Future<void> _changeVoice() async {
+    final id = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(builder: (_) => const MuezzinScreen(picker: true)),
+    );
+    if (id == null || !mounted) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, id);
+    setState(() {
+      _voice = MuezzinIndex.byId(id) ?? _voice;
+      _note = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: T.bgBottom,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(gradient: T.background),
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.chevron_right, color: T.goldDim),
+                    ),
+                    Expanded(
+                      child: Text(
+                        'أذان ${widget.prayerNameAr}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: T.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 48),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: T.pagePadding),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: T.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: T.dividerFull, width: 0.7),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            'المؤذن',
+                            style: const TextStyle(
+                              fontFamily: T.arabic,
+                              fontSize: 11.5,
+                              color: T.textMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _loaded ? (_voice?.nameAr ?? '—') : '…',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: T.arabic,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              color: T.gold,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: _preview,
+                                  icon: const Icon(Icons.play_arrow, size: 18),
+                                  label: const Text(
+                                    'اسمع الأذان',
+                                    style: TextStyle(fontFamily: T.arabic, fontSize: 13),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: T.gold,
+                                    side: const BorderSide(color: T.goldDim, width: 0.7),
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: _changeVoice,
+                                  icon: const Icon(Icons.record_voice_over_outlined, size: 18),
+                                  label: const Text(
+                                    'تغيير المؤذن',
+                                    style: TextStyle(fontFamily: T.arabic, fontSize: 13),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: T.textPrimary,
+                                    side: const BorderSide(color: T.dividerFull, width: 0.7),
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_note != null) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              _note!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontFamily: T.arabic,
+                                fontSize: 11.5,
+                                color: T.goldDim,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Material(
+                        color: T.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        child: SwitchListTile.adaptive(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                        value: _on,
+                        onChanged: _setOn,
+                        activeThumbColor: T.gold,
+                        title: Text(
+                          'تشغيل الأذان لصلاة ${widget.prayerNameAr}',
+                          style: const TextStyle(
+                            fontFamily: T.arabic,
+                            fontSize: 14,
+                            color: T.textPrimary,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'عند الإيقاف تُعرض الصلاة في وقتها دون صوت.',
+                          style: TextStyle(
+                            fontFamily: T.arabic,
+                            fontSize: 11.5,
+                            height: 1.5,
+                            color: T.textMuted,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Hairline(color: T.dividerFull),
+                    const SizedBox(height: 12),
+                    Text(
+                      'المؤذن المختار هنا يخص هذه الصلاة وحدها؛ بقية الصلوات تحتفظ باختيارها.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: T.arabic,
+                        fontSize: 11.5,
+                        height: 1.7,
+                        color: T.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

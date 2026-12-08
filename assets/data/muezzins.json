@@ -1,0 +1,276 @@
+{
+ "generated": "2026-12-08",
+ "note": "each url verified: HTTP 206 audio/mpeg",
+ "voices": [
+  {
+   "id": "makkah-haram",
+   "nameAr": "أذان المسجد الحرام",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20%28Makkah%29.mp3",
+   "bytes": 2162688,
+   "durationSec": 0,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan (Makkah).mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "madinah-nabawi",
+   "nameAr": "أذان المسجد النبوي",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20%28Madina%29.mp3",
+   "bytes": 975360,
+   "durationSec": 0,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan (Madina).mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "aqsa",
+   "nameAr": "أذان المسجد الأقصى",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20%28Alaqsa%29.mp3",
+   "bytes": 2741248,
+   "durationSec": 0,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan (Alaqsa).mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "misr",
+   "nameAr": "أذان مصري",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20%28Egypt%29.mp3",
+   "bytes": 2207232,
+   "durationSec": 0,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan (Egypt).mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "bosnia",
+   "nameAr": "أذان البوسنة",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20-%20Bosnia.mp3",
+   "bytes": 1284720,
+   "durationSec": 214,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan - Bosnia.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "turkey",
+   "nameAr": "أذان تركيا",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20-%20Turkey.mp3",
+   "bytes": 1437384,
+   "durationSec": 239,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan - Turkey.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "syria",
+   "nameAr": "أذان سوريا",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/adzan-syria.mp3",
+   "bytes": 2910720,
+   "durationSec": 0,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "adzan-syria.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "uae",
+   "nameAr": "أذان الإمارات",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20-%20Uea.mp3",
+   "bytes": 652440,
+   "durationSec": 108,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan - Uea.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "yemen-fajr",
+   "nameAr": "أذان اليمن (فجر)",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan-Yaman-Subuh.mp3",
+   "bytes": 2283904,
+   "durationSec": 143,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan-Yaman-Subuh.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "bajunaid",
+   "nameAr": "محمد طه الجند",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20-%20M.%20Taha%20Bajunaid.mp3",
+   "bytes": 3679296,
+   "durationSec": 153,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan - M. Taha Bajunaid.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "afasy",
+   "nameAr": "مشاري راشد العفاسي",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/A%20Very%20Beautiful%20Adzan%20by%20Mishary%20Al%20Afasy.mp3",
+   "bytes": 3905536,
+   "durationSec": 163,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "A Very Beautiful Adzan by Mishary Al Afasy.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "albani",
+   "nameAr": "محمد ناصر الدين الألباني",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20-%20Al%20Albani.mp3",
+   "bytes": 366307,
+   "durationSec": 92,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan - Al Albani.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "yusuf-islam",
+   "nameAr": "يوسف إسلام",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20-%20Yusuf%20Islam.mp3",
+   "bytes": 596496,
+   "durationSec": 99,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan - Yusuf Islam.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "hussain-rajab",
+   "nameAr": "حسين رجب",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/adzan-hussain_rajab.mp3",
+   "bytes": 574992,
+   "durationSec": 96,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "adzan-hussain_rajab.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "abu-hazim",
+   "nameAr": "أبو حازم (فجر)",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20Shubuh%20-%20Abu%20Hazim.mp3",
+   "bytes": 2285696,
+   "durationSec": 143,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan Shubuh - Abu Hazim.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "iran",
+   "nameAr": "أذان إيران",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20-%20Iran.mp3",
+   "bytes": 1867056,
+   "durationSec": 311,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan - Iran.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "baitul-ihsan",
+   "nameAr": "مسجد بيت الإحسان",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20Masjid%20Baitul%20Ihsan%20BI.mp3",
+   "bytes": 4327040,
+   "durationSec": 270,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan Masjid Baitul Ihsan BI.mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  },
+  {
+   "id": "melayu",
+   "nameAr": "أذان الملايو",
+   "bundled": false,
+   "url": "https://archive.org/download/Mp3CollectionAdzan/Adzan%20From%20East%20Asia%20%28Melayu%29.mp3",
+   "bytes": 1284720,
+   "durationSec": 214,
+   "source": {
+    "site": "archive.org",
+    "item": "Mp3CollectionAdzan",
+    "file": "Adzan From East Asia (Melayu).mp3",
+    "license": "CC BY-NC-ND 4.0",
+    "page": "https://archive.org/details/Mp3CollectionAdzan"
+   }
+  }
+ ]
+}

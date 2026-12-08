@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Prayer times are computed for the device's own position, so the app
          asks for a coarse fix; no background location is requested. -->
+    <!-- Only for downloading a muezzin voice the user picks. Nothing else in
+         the app touches the network. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The ongoing "next prayer" notification. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 
