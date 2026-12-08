@@ -9,11 +9,15 @@ import '../adhan/adhan_playing_screen.dart';
 /// The voice index: every muezzin the app knows, whether its recording is
 /// already on the phone or still has to be fetched, and the after-adhan dua.
 class MuezzinScreen extends StatefulWidget {
-  const MuezzinScreen({super.key, this.picker = false});
+  const MuezzinScreen({super.key, this.picker = false, this.fajrOnly = false});
 
   /// True when the screen was opened to choose a voice for one prayer: a tap
   /// then hands the id back to the caller as well as previewing it.
   final bool picker;
+
+  /// Only Fajr recordings. The Fajr settings screen opens the list this way,
+  /// because a general adhan is not what Fajr is called with.
+  final bool fajrOnly;
 
   @override
   State<MuezzinScreen> createState() => _MuezzinScreenState();
@@ -56,7 +60,10 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
       _selected = prefs.getString('muezzin') ?? (voices.isEmpty ? '' : voices.first.id);
       _dua = prefs.getBool('dua_after_adhan') ?? false;
     });
-    } catch (e, st) {
+    } catch (e) {
+      // The list still works without the saved choice; it starts at the first
+      // voice instead.
+      debugPrint('muezzin list could not restore its saved state: $e');
     }
   }
 
@@ -98,7 +105,9 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final shown = MuezzinIndex.search(_query);
+    final shown = MuezzinIndex.search(_query)
+        .where((m) => !widget.fajrOnly || m.fajr)
+        .toList(growable: false);
     return Scaffold(
       backgroundColor: T.bgBottom,
       body: DecoratedBox(

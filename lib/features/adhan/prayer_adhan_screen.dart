@@ -25,6 +25,7 @@ class PrayerAdhanScreen extends StatefulWidget {
 class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
   Muezzin? _voice;
   bool _on = true;
+  double _volume = 0.92;
   bool _loaded = false;
   String? _note;
 
@@ -44,6 +45,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
     setState(() {
       _voice = MuezzinIndex.byId(id) ?? (voices.isEmpty ? null : voices.first);
       _on = prefs.getBool('$_key.on') ?? true;
+      _volume = prefs.getDouble('$_key.vol') ?? 0.92;
       _loaded = true;
     });
   }
@@ -51,7 +53,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
   Future<void> _preview() async {
     final m = _voice;
     if (m == null) return;
-    final ok = await AdhanPlayer.instance.play(m);
+    final ok = await AdhanPlayer.instance.play(m, volume: _volume);
     if (!mounted) return;
     setState(() => _note = ok ? null : AdhanPlayer.instance.lastError);
     if (ok) {
@@ -63,6 +65,13 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
     }
   }
 
+  Future<void> _setVolume(double v) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('$_key.vol', v);
+    if (!mounted) return;
+    setState(() => _volume = v);
+  }
+
   Future<void> _setOn(bool v) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('$_key.on', v);
@@ -72,7 +81,12 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
 
   Future<void> _changeVoice() async {
     final id = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(builder: (_) => const MuezzinScreen(picker: true)),
+      MaterialPageRoute<String>(
+        builder: (_) => MuezzinScreen(
+          picker: true,
+          fajrOnly: widget.prayerNameAr == 'الفجر',
+        ),
+      ),
     );
     if (id == null || !mounted) return;
     final prefs = await SharedPreferences.getInstance();
@@ -200,6 +214,46 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                             ),
                           ],
                         ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Material(
+                      color: T.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                const Text(
+                                  'مستوى الصوت',
+                                  style: TextStyle(
+                                    fontFamily: T.arabic,
+                                    fontSize: 13.5,
+                                    color: T.textPrimary,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  '${(_volume * 100).round()}%',
+                                  style: const TextStyle(
+                                    fontFamily: T.arabic,
+                                    fontSize: 13,
+                                    color: T.gold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Slider(
+                              value: _volume,
+                              onChanged: _setVolume,
+                              activeColor: T.gold,
+                              inactiveColor: T.dividerFull,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),

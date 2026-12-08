@@ -13,6 +13,7 @@ class Muezzin {
     this.asset,
     this.url,
     this.bytes = 0,
+    this.fajr = false,
     this.source = const {},
   });
 
@@ -21,6 +22,10 @@ class Muezzin {
   final String? asset;
   final String? url;
   final int bytes;
+
+  /// A recording made for the Fajr call, which carries the extra lines Fajr
+  /// has. The Fajr settings screen offers only these.
+  final bool fajr;
   final Map<String, String> source;
 
   bool get bundled => asset != null;
@@ -37,6 +42,7 @@ class Muezzin {
         asset: j['asset'] as String?,
         url: j['url'] as String?,
         bytes: (j['bytes'] as num?)?.toInt() ?? 0,
+        fajr: j['fajr'] == true,
         source: (j['source'] as Map?)?.map((k, v) => MapEntry('$k', '$v')) ?? const {},
       );
 }

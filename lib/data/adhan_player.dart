@@ -102,7 +102,7 @@ class AdhanPlayer extends ChangeNotifier {
 
   /// Plays [m], downloading it first when needed. Returns false when it could
   /// not be played, with [lastError] saying why.
-  Future<bool> play(Muezzin m) async {
+  Future<bool> play(Muezzin m, {double volume = 0.92}) async {
     if (debugPlay != null) {
       final ok = await debugPlay!(m);
       current = m;
@@ -120,6 +120,7 @@ class AdhanPlayer extends ChangeNotifier {
         file = await download(m);
         await player.setFilePath(file.path);
       }
+      await player.setVolume(volume.clamp(0.0, 1.0));
       current = m;
       position = Duration.zero;
       total = player.duration ?? Duration.zero;
