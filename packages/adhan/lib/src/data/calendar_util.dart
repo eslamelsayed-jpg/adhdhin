@@ -3,7 +3,15 @@ import 'package:adhan/src/extensions/datetime.dart';
 import 'date_components.dart';
 
 /// See [CalendarUtil.rounding].
-enum MinuteRounding { up, down, nearest }
+enum MinuteRounding {
+  up,
+  down,
+  nearest,
+
+  /// No rounding at all: the exact computed instant, seconds kept. Used by the
+  /// calibration tools that compare this engine against a published table.
+  none,
+}
 
 class CalendarUtil {
   /// Whether or not a year is a leap year (has 366 days)
@@ -38,6 +46,8 @@ class CalendarUtil {
         return hasFraction ? base.add(const Duration(minutes: 1)) : base;
       case MinuteRounding.nearest:
         return when.second >= 30 ? base.add(const Duration(minutes: 1)) : base;
+      case MinuteRounding.none:
+        return when;
     }
   }
 
