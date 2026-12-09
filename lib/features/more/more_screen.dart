@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/tokens.dart';
+import '../../core/version.dart';
 import '../../data/place_store.dart';
 import '../../data/places.dart';
 import '../../data/prayer_engine.dart';
@@ -129,7 +130,7 @@ class _MoreScreenState extends State<MoreScreen> {
             _row(
               icon: Icons.info_outline,
               title: 'عن التطبيق',
-              subtitle: 'أذِّن · الإصدار 1.0.0',
+              subtitle: 'أذِّن · الإصدار $kVersion',
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const AboutScreen()),
               ),

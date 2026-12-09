@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/tokens.dart';
+import '../../core/version.dart';
 import '../../widgets/brand_mark.dart';
 import '../../widgets/primitives.dart';
 
@@ -314,7 +315,7 @@ class _MihrabPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: _M.englishToVersion),
                   const Text(
-                    'الإصدار 1.0.1',
+                    'الإصدار ' + kVersion,
                     style: TextStyle(
                       fontFamily: T.arabic,
                       fontSize: _M.versionSize,
