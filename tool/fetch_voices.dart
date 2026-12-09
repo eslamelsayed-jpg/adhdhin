@@ -66,11 +66,13 @@ Future<void> main(List<String> args) async {
     'qiyam-32-16': 'https://everyayah.com/data/Minshawy_Murattal_128kbps/032016.mp3',
     'qiyam-32-17': 'https://everyayah.com/data/Minshawy_Murattal_128kbps/032017.mp3',
   };
+  // A fresh client: the one above is closed in the finally block.
+  final client2 = HttpClient();
   for (final e in qiyam.entries) {
     final f = File('${out.path}/${e.key}.mp3');
     if (f.existsSync()) continue;
     try {
-      final req = await client.getUrl(Uri.parse(e.value));
+      final req = await client2.getUrl(Uri.parse(e.value));
       final res = await req.close();
       if (res.statusCode >= 400) continue;
       await res.pipe(f.openWrite());
@@ -79,6 +81,7 @@ Future<void> main(List<String> args) async {
       stdout.writeln('skip ${e.key}: $err');
     }
   }
+  client2.close(force: true);
 
   File('assets/data/bundled.json').writeAsStringSync(
       const JsonEncoder.withIndent(' ').convert({'voices': bundled}));
