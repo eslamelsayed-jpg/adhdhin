@@ -46,7 +46,7 @@ class QiblaScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: T.bgBottom,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: T.background),
+        decoration: BoxDecoration(gradient: T.background),
         child: SafeArea(
           child: Column(
             children: [
@@ -56,13 +56,13 @@ class QiblaScreen extends StatelessWidget {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.chevron_right, color: T.goldDim),
+                      icon: Icon(Icons.chevron_right, color: T.goldDim),
                     ),
                     Expanded(
                       child: Text(
                         'اتجاه القبلة',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
@@ -83,7 +83,7 @@ class QiblaScreen extends StatelessWidget {
               const Spacer(),
               Text(
                 '${b.round()}° من الشمال',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: T.arabic,
                   fontSize: 24,
                   fontWeight: FontWeight.w500,
@@ -93,7 +93,7 @@ class QiblaScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 'المسافة إلى الكعبة ${distanceKm.round()} كم',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: T.arabic,
                   fontSize: 13,
                   color: T.textMuted,
@@ -105,7 +105,7 @@ class QiblaScreen extends StatelessWidget {
                 child: Text(
                   'وجّه الهاتف حتى يشير السهم إلى الأمام. الاتجاه من ${place.displayName}.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: T.arabic,
                     fontSize: 12,
                     height: 1.7,
@@ -180,7 +180,7 @@ class _DialPainter extends CustomPainter {
     // North marker.
     final n = centre - Offset(0, radius * 0.80);
     final tp = TextPainter(
-      text: const TextSpan(
+      text: TextSpan(
         text: 'ش',
         style: TextStyle(fontFamily: T.arabic, fontSize: 13, color: T.textMuted),
       ),

@@ -71,7 +71,7 @@ class _LocationScreenState extends State<LocationScreen> {
     return Scaffold(
       backgroundColor: T.bgBottom,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: T.background),
+        decoration: BoxDecoration(gradient: T.background),
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,7 +85,7 @@ class _LocationScreenState extends State<LocationScreen> {
                         _openCountry == null || _query.isNotEmpty
                             ? 'اختر الموقع'
                             : _openCountry!.displayName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 17,
                           fontWeight: FontWeight.w500,
@@ -107,7 +107,7 @@ class _LocationScreenState extends State<LocationScreen> {
                           }
                         },
                         behavior: HitTestBehavior.opaque,
-                        child: const Padding(
+                        child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 8),
                           child: Center(
                             child: Chevron(
@@ -135,19 +135,19 @@ class _LocationScreenState extends State<LocationScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.search, size: 18, color: T.textMuted),
+                      Icon(Icons.search, size: 18, color: T.textMuted),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
                           controller: _controller,
                           onChanged: (v) => setState(() => _query = v),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: T.arabic,
                             fontSize: 14,
                             color: T.textPrimary,
                           ),
                           cursorColor: T.gold,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             isDense: true,
                             border: InputBorder.none,
                             hintText: 'ابحث عن مدينة أو دولة',
@@ -173,7 +173,7 @@ class _LocationScreenState extends State<LocationScreen> {
                     24,
                   ),
                   itemCount: items.length + offset,
-                  separatorBuilder: (_, _) => const Padding(
+                  separatorBuilder: (_, _) => Padding(
                     padding: EdgeInsets.symmetric(vertical: 2),
                     child: Hairline(color: T.dividerFull),
                   ),
@@ -238,7 +238,7 @@ class _LocationScreenState extends State<LocationScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: T.arabic,
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
@@ -249,7 +249,7 @@ class _LocationScreenState extends State<LocationScreen> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: T.arabic,
                       fontSize: 11,
                       color: T.textMuted,
@@ -260,7 +260,7 @@ class _LocationScreenState extends State<LocationScreen> {
               ),
             ),
             if (trailing)
-              const Chevron(
+              Chevron(
                 width: 6,
                 height: 11,
                 stroke: 1.4,

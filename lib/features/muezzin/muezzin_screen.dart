@@ -111,7 +111,7 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
     return Scaffold(
       backgroundColor: T.bgBottom,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: T.background),
+        decoration: BoxDecoration(gradient: T.background),
         child: SafeArea(
           bottom: false,
           child: Column(
@@ -123,7 +123,7 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'المؤذنون',
                       style: TextStyle(
                         fontFamily: T.arabic,
@@ -135,7 +135,7 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '${_voices.length} صوتًا · ${_downloaded.length} على الجهاز',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: T.arabic,
                         fontSize: 12,
                         color: T.textMuted,
@@ -151,12 +151,12 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                       child: TextField(
                         controller: _search,
                         onChanged: (v) => setState(() => _query = v),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 14,
                           color: T.textPrimary,
                         ),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -203,11 +203,11 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                     onChanged: _setDua,
                     activeThumbColor: T.gold,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                    title: const Text(
+                    title: Text(
                       'دعاء بعد الأذان',
                       style: TextStyle(fontFamily: T.arabic, fontSize: 13.5, color: T.textPrimary),
                     ),
-                    subtitle: const Text(
+                    subtitle: Text(
                       'الدعاء الوارد بعد الأذان — مطفأ افتراضيًا.',
                       style: TextStyle(fontFamily: T.arabic, fontSize: 11, color: T.textMuted),
                     ),
@@ -270,7 +270,7 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                     const SizedBox(height: 2),
                     Text(
                       state,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: T.arabic,
                         fontSize: 11,
                         color: T.textMuted,
@@ -292,7 +292,7 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                   ),
                 )
               else if (isSel)
-                const Icon(Icons.check_circle, size: 18, color: T.gold),
+                Icon(Icons.check_circle, size: 18, color: T.gold),
             ],
           ),
         ),

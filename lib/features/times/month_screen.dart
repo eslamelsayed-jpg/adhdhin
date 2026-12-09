@@ -67,14 +67,14 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final place = _place;
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: T.background),
+      decoration: BoxDecoration(gradient: T.background),
       child: SafeArea(
         child: Column(
           children: <Widget>[
             const SizedBox(height: 8),
             Text(
               place?.displayName ?? 'جارٍ تحديد الموقع',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: T.arabic,
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
@@ -101,7 +101,7 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
             ),
             Expanded(
               child: place == null
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'اختر موقعًا من تبويب المزيد',
                         style: TextStyle(fontFamily: T.arabic, color: T.textMuted),
@@ -184,7 +184,7 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
             },
           ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 6, 16, 10),
           child: Text(
             'التوقيت بنظام ٢٤ ساعة · طريقة الحساب تتبع بلد الموقع',
@@ -204,13 +204,13 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
             onPressed: () => setState(
               () => _month = DateTime(_month.year, _month.month - 1),
             ),
-            icon: const Icon(Icons.chevron_right, color: T.goldDim, size: 22),
+            icon: Icon(Icons.chevron_right, color: T.goldDim, size: 22),
           ),
           Expanded(
             child: Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: T.arabic,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -222,7 +222,7 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
             onPressed: () => setState(
               () => _month = DateTime(_month.year, _month.month + 1),
             ),
-            icon: const Icon(Icons.chevron_left, color: T.goldDim, size: 22),
+            icon: Icon(Icons.chevron_left, color: T.goldDim, size: 22),
           ),
         ],
       ),
@@ -250,13 +250,13 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
           children: <Widget>[
             IconButton(
               onPressed: () => _goHijriMonth(current, -1),
-              icon: const Icon(Icons.chevron_right, color: T.goldDim, size: 22),
+              icon: Icon(Icons.chevron_right, color: T.goldDim, size: 22),
             ),
             Expanded(
               child: Text(
                 '${current.monthName} ${current.year} هـ',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: T.arabic,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -266,7 +266,7 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
             ),
             IconButton(
               onPressed: () => _goHijriMonth(current, 1),
-              icon: const Icon(Icons.chevron_left, color: T.goldDim, size: 22),
+              icon: Icon(Icons.chevron_left, color: T.goldDim, size: 22),
             ),
           ],
         ),
@@ -278,7 +278,7 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
                 child: Center(
                   child: Text(
                     d,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: T.arabic,
                       fontSize: 11,
                       color: T.textMuted,
@@ -322,16 +322,16 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
           },
         ),
         const SizedBox(height: 16),
-        const Hairline(color: T.dividerFull),
+        Hairline(color: T.dividerFull),
         const SizedBox(height: 10),
         Text(
           'اليوم: ${current.label}',
-          style: const TextStyle(fontFamily: T.arabic, fontSize: 13, color: T.textPrimary),
+          style: TextStyle(fontFamily: T.arabic, fontSize: 13, color: T.textPrimary),
         ),
         const SizedBox(height: 6),
         Row(
           children: <Widget>[
-            const Expanded(
+            Expanded(
               child: Text(
                 'ضبط الفارق (± يوم)',
                 style: TextStyle(fontFamily: T.arabic, fontSize: 12, color: T.textMuted),
@@ -339,19 +339,19 @@ class _MonthScreenState extends State<MonthScreen> with SingleTickerProviderStat
             ),
             IconButton(
               onPressed: _shift > -2 ? () => _setShift(_shift - 1) : null,
-              icon: const Icon(Icons.remove_circle_outline, color: T.goldDim, size: 20),
+              icon: Icon(Icons.remove_circle_outline, color: T.goldDim, size: 20),
             ),
             Text(
               _shift == 0 ? '٠' : (_shift > 0 ? '+$_shift' : '$_shift'),
-              style: const TextStyle(fontFamily: T.arabic, fontSize: 13, color: T.textPrimary),
+              style: TextStyle(fontFamily: T.arabic, fontSize: 13, color: T.textPrimary),
             ),
             IconButton(
               onPressed: _shift < 2 ? () => _setShift(_shift + 1) : null,
-              icon: const Icon(Icons.add_circle_outline, color: T.goldDim, size: 20),
+              icon: Icon(Icons.add_circle_outline, color: T.goldDim, size: 20),
             ),
           ],
         ),
-        const Text(
+        Text(
           'التقويم: أم القرى. الفارق يغيّر التاريخ المعروض بمقدار يوم في الاتجاهين، '
           'لأن بداية الشهر تختلف بين الدول بحسب الرؤية.',
           style: TextStyle(fontFamily: T.arabic, fontSize: 10.5, color: T.textMuted, height: 1.6),
@@ -388,7 +388,7 @@ class _TableHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: T.dividerFull, width: 0.7)),
       ),
       child: Row(
@@ -399,7 +399,7 @@ class _TableHeader extends StatelessWidget {
               child: Text(
                 n,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: T.arabic,
                   fontSize: 11,
                   color: T.textMuted,

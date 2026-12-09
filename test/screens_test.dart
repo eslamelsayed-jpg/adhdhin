@@ -47,7 +47,21 @@ void main() {
     PrayerEngine.init();
   });
 
+  setUp(() => kLightMode.value = false);
+
   testWidgets('every screen', skip: Platform.environment['GOLDENS'] == null, (t) async {
+    await _tour(t);
+  });
+
+  // The same tour with the light mode on, so the palette is judged on the real
+  // screens rather than on a swatch.
+  testWidgets('every screen in light mode', skip: Platform.environment['GOLDENS'] == null, (t) async {
+    kLightMode.value = true;
+    await _tour(t);
+  });
+}
+
+Future<void> _tour(WidgetTester t) async {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
@@ -131,7 +145,7 @@ void main() {
     await AdhanPlayer.instance.play(voices.first);
     await t.pumpWidget(MaterialApp(
       theme: ThemeData(
-        brightness: Brightness.dark,
+        brightness: T.palette.brightness,
         fontFamily: T.arabic,
         scaffoldBackgroundColor: T.bgBottom,
       ),
@@ -141,12 +155,12 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     await expectLater(
       find.byType(AdhanPlayingScreen),
-      matchesGoldenFile('screens/09-adhan-playing.png'),
+      matchesGoldenFile('${_dir()}/09-adhan-playing.png'),
     );
 
     await t.pumpWidget(MaterialApp(
       theme: ThemeData(
-        brightness: Brightness.dark,
+        brightness: T.palette.brightness,
         fontFamily: T.arabic,
         scaffoldBackgroundColor: T.bgBottom,
       ),
@@ -156,9 +170,8 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     await expectLater(
       find.byType(QiyamScreen),
-      matchesGoldenFile('screens/10-qiyam.png'),
+      matchesGoldenFile('${_dir()}/10-qiyam.png'),
     );
-  });
 }
 
 Future<void> _tap(WidgetTester t, String label) async {
@@ -171,8 +184,10 @@ Future<void> _tap(WidgetTester t, String label) async {
   await t.pump(const Duration(milliseconds: 900));
 }
 
+String _dir() => kLightMode.value ? 'screens/light' : 'screens';
+
 Future<void> _shot(WidgetTester t, String name) async {
-  await expectLater(find.byType(AdhdhinApp), matchesGoldenFile('screens/$name.png'));
+  await expectLater(find.byType(AdhdhinApp), matchesGoldenFile('${_dir()}/$name.png'));
 }
 
 Future<void> _loadFonts() async {

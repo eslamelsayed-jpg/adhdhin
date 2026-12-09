@@ -19,7 +19,7 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: T.bgBottom,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: T.background),
+        decoration: BoxDecoration(gradient: T.background),
         child: SafeArea(
           bottom: false,
           child: CustomScrollView(
@@ -32,7 +32,7 @@ class AboutScreen extends StatelessWidget {
                     const _TopBar(),
                     const _MihrabPanel(),
                     const SizedBox(height: _M.panelToFollow),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: T.pagePadding),
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
@@ -49,7 +49,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: _M.followToRule),
-                    const Hairline(color: T.dividerFull),
+                    Hairline(color: T.dividerFull),
                     const SizedBox(height: _M.ruleToCards),
                     const _LinkCard(
                       label: 'فيسبوك',
@@ -77,7 +77,7 @@ class AboutScreen extends StatelessWidget {
                       child: Hairline(width: _M.shortRule, color: T.dividerShort),
                     ),
                     const SizedBox(height: _M.ruleToSignature),
-                    const Center(
+                    Center(
                       child: Text(
                         'تصميم وتطوير إسلام السيد',
                         style: TextStyle(
@@ -89,7 +89,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Center(
+                    Center(
                       child: Text(
                         'Designed and developed by Eslam Elsayed',
                         textDirection: TextDirection.ltr,
@@ -103,7 +103,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: _M.signatureToYear),
-                    const Center(
+                    Center(
                       child: Text(
                         '1448 هـ · 2026 م',
                         style: TextStyle(
@@ -200,7 +200,7 @@ class _TopBar extends StatelessWidget {
       height: _M.barHeight,
       child: Stack(
         children: [
-          const Center(
+          Center(
             child: Text(
               'عن التطبيق',
               style: TextStyle(
@@ -219,7 +219,7 @@ class _TopBar extends StatelessWidget {
             child: GestureDetector(
               onTap: () => Navigator.of(context).maybePop(),
               behavior: HitTestBehavior.opaque,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
                 child: Center(
                   child: Chevron(
@@ -266,7 +266,7 @@ class _MihrabPanel extends StatelessWidget {
                   // so it renders identically everywhere and at any size.
                   BrandMark(size: _M.iconRingSize),
                   const SizedBox(height: _M.iconToName),
-                  const Text(
+                  Text(
                     'أذِّن',
                     style: TextStyle(
                       fontFamily: T.nastaliq,
@@ -278,7 +278,7 @@ class _MihrabPanel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: _M.nameToLatin),
-                  const Text(
+                  Text(
                     'A D H D H I N',
                     style: TextStyle(
                       fontFamily: T.arabic,
@@ -290,9 +290,9 @@ class _MihrabPanel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: _M.latinToRule),
-                  const Hairline(width: _M.nameRule, color: T.dividerName),
+                  Hairline(width: _M.nameRule, color: T.dividerName),
                   const SizedBox(height: _M.ruleToTagline),
-                  const Text(
+                  Text(
                     'أذانٌ في وقته',
                     style: TextStyle(
                       fontFamily: T.arabic,
@@ -303,7 +303,7 @@ class _MihrabPanel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: _M.taglineToEnglish),
-                  const Text(
+                  Text(
                     'مواقيتُ الصلاة والأذانُ في كلِّ مكان',
                     style: TextStyle(
                       fontFamily: T.arabic,
@@ -314,7 +314,7 @@ class _MihrabPanel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: _M.englishToVersion),
-                  const Text(
+                  Text(
                     'الإصدار ' + kVersion,
                     style: TextStyle(
                       fontFamily: T.arabic,
@@ -432,7 +432,7 @@ class _LinkCard extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: T.arabic,
                         fontSize: _M.labelSize,
                         fontWeight: FontWeight.w700,
@@ -442,7 +442,7 @@ class _LinkCard extends StatelessWidget {
                     ),
                     Text(
                       handle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: T.arabic,
                         fontSize: _M.handleSize,
                         fontWeight: FontWeight.w400,
@@ -453,7 +453,7 @@ class _LinkCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Chevron(
+              Chevron(
                 width: _M.chevronCardWidth,
                 height: _M.chevronCardHeight,
                 stroke: _M.chevronCardStroke,

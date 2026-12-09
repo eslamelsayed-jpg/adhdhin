@@ -58,7 +58,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
     return Scaffold(
       backgroundColor: T.bgBottom,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: T.background),
+        decoration: BoxDecoration(gradient: T.background),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: T.pagePadding),
@@ -67,7 +67,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                 const SizedBox(height: 18),
                 Text(
                   widget.prayerNameAr == null ? 'الأذان' : 'أذان ${widget.prayerNameAr}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: T.arabic,
                     fontSize: 14,
                     letterSpacing: 1.5,
@@ -96,7 +96,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                             ),
                           ],
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Icon(Icons.graphic_eq, size: 50, color: T.gold),
                         ),
                       ),
@@ -107,7 +107,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                 Text(
                   widget.muezzin.nameAr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: T.arabic,
                     fontSize: 21,
                     fontWeight: FontWeight.w600,
@@ -117,7 +117,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                 const SizedBox(height: 10),
                 Text(
                   remaining == Duration.zero ? '—' : _mmss(remaining),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: T.arabic,
                     fontSize: 30,
                     fontWeight: FontWeight.w300,
@@ -126,7 +126,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'المتبقي من الأذان',
                   style: TextStyle(fontFamily: T.arabic, fontSize: 11.5, color: T.textMuted),
                 ),
@@ -145,7 +145,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                               line,
                               textAlign: TextAlign.center,
                               textDirection: TextDirection.rtl,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: T.uthmani,
                                 fontSize: 15,
                                 height: 1.9,
@@ -169,7 +169,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: T.textPrimary,
-                      side: const BorderSide(color: T.dividerFull, width: 0.7),
+                      side: BorderSide(color: T.dividerFull, width: 0.7),
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -192,7 +192,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: T.gold,
-                      side: const BorderSide(color: T.goldDim, width: 0.8),
+                      side: BorderSide(color: T.goldDim, width: 0.8),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -201,9 +201,9 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Hairline(color: T.dividerFull),
+                Hairline(color: T.dividerFull),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'يمكن إيقاف الصوت من هنا في أي لحظة.',
                   style: TextStyle(fontFamily: T.arabic, fontSize: 11, color: T.textMuted),
                 ),

@@ -127,7 +127,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
     return Scaffold(
       backgroundColor: T.bgBottom,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: T.background),
+        decoration: BoxDecoration(gradient: T.background),
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,13 +138,13 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.chevron_right, color: T.goldDim),
+                      icon: Icon(Icons.chevron_right, color: T.goldDim),
                     ),
                     Expanded(
                       child: Text(
                         'أذان ${widget.prayerNameAr}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
@@ -173,7 +173,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                         children: [
                           Text(
                             'المؤذن',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: T.arabic,
                               fontSize: 11.5,
                               color: T.textMuted,
@@ -183,7 +183,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                           Text(
                             _loaded ? (_voice?.nameAr ?? '—') : '…',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: T.arabic,
                               fontSize: 20,
                               fontWeight: FontWeight.w600,
@@ -203,7 +203,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                                   ),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: T.gold,
-                                    side: const BorderSide(color: T.goldDim, width: 0.7),
+                                    side: BorderSide(color: T.goldDim, width: 0.7),
                                     padding: const EdgeInsets.symmetric(vertical: 12),
                                   ),
                                 ),
@@ -219,7 +219,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                                   ),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: T.textPrimary,
-                                    side: const BorderSide(color: T.dividerFull, width: 0.7),
+                                    side: BorderSide(color: T.dividerFull, width: 0.7),
                                     padding: const EdgeInsets.symmetric(vertical: 12),
                                   ),
                                 ),
@@ -231,7 +231,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                             Text(
                               _note!,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: T.arabic,
                                 fontSize: 11.5,
                                 color: T.goldDim,
@@ -252,7 +252,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                           children: [
                             Row(
                               children: [
-                                const Text(
+                                Text(
                                   'مستوى الصوت',
                                   style: TextStyle(
                                     fontFamily: T.arabic,
@@ -263,7 +263,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                                 const Spacer(),
                                 Text(
                                   '${(_volume * 100).round()}%',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontFamily: T.arabic,
                                     fontSize: 13,
                                     color: T.gold,
@@ -292,13 +292,13 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                         activeThumbColor: T.gold,
                         title: Text(
                           'تشغيل الأذان لصلاة ${widget.prayerNameAr}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: T.arabic,
                             fontSize: 14,
                             color: T.textPrimary,
                           ),
                         ),
-                        subtitle: const Text(
+                        subtitle: Text(
                           'عند الإيقاف تُعرض الصلاة في وقتها دون صوت.',
                           style: TextStyle(
                             fontFamily: T.arabic,
@@ -326,12 +326,12 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                       onChanged: (r) => _saveReminder('iqa', r),
                     ),
                     const SizedBox(height: 20),
-                    const Hairline(color: T.dividerFull),
+                    Hairline(color: T.dividerFull),
                     const SizedBox(height: 12),
                     Text(
                       'المؤذن المختار هنا يخص هذه الصلاة وحدها؛ بقية الصلوات تحتفظ باختيارها.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: T.arabic,
                         fontSize: 11.5,
                         height: 1.7,
@@ -384,7 +384,7 @@ class _ReminderCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 13.5,
                           color: T.textPrimary,
@@ -392,7 +392,7 @@ class _ReminderCard extends StatelessWidget {
                       ),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 10.5,
                           height: 1.5,

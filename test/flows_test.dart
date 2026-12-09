@@ -10,13 +10,14 @@ import 'package:adhdhin/features/adhan/prayer_adhan_screen.dart';
 import 'package:adhdhin/features/home/home_screen.dart';
 import 'package:adhdhin/features/qibla/qibla_screen.dart';
 import 'package:adhdhin/features/qiyam/qiyam_screen.dart';
+import 'package:adhdhin/core/tokens.dart';
 import 'package:adhdhin/main.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> boot(WidgetTester t) async {
+Future<void> boot(WidgetTester t, {Map<String, Object> extra = const <String, Object>{}}) async {
   t.view.physicalSize = const Size(1080, 2340);
   t.view.devicePixelRatio = 3.0;
   addTearDown(t.view.reset);
@@ -26,6 +27,7 @@ Future<void> boot(WidgetTester t) async {
       'kind': 'city', 'cc': 'EG', 'a1': 'Cairo', 'en': 'Cairo', 'ar': 'القاهرة',
       'lat': 30.0626, 'lon': 31.2497, 'tz': 'Africa/Cairo', 'pop': 9500000,
     }),
+    ...extra,
   });
   await t.pumpWidget(const AdhdhinApp());
   await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
@@ -181,5 +183,33 @@ void main() {
     expect(find.text('مواقيتُ الصلاة والأذانُ في كلِّ مكان'), findsOneWidget,
         reason: 'the Arabic line under the name is missing');
     expect(find.text('1448 هـ · 2026 م'), findsOneWidget);
+  });
+
+  // The owner asked for a light mode; this is the check that the switch is
+  // wired to the palette rather than drawn on top of a dark app.
+  testWidgets('the light switch repaints the app and is remembered', (t) async {
+    kLightMode.value = false;
+    addTearDown(() => kLightMode.value = false);
+    await boot(t);
+    final darkBg = T.bgBottom;
+    await tab(t, 'المزيد');
+    expect(find.text('الوضع الفاتح'), findsOneWidget);
+    await t.tap(find.text('الوضع الفاتح'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(kLightMode.value, isTrue);
+    expect(T.bgBottom, isNot(darkBg), reason: 'the palette did not switch');
+    expect(t.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('light'), isTrue);
+  });
+
+  // A stored choice has to survive a cold start, or the switch is a lie.
+  testWidgets('the stored light choice comes back on the next launch', (t) async {
+    kLightMode.value = false;
+    addTearDown(() => kLightMode.value = false);
+    await boot(t, extra: <String, Object>{'light': true});
+    expect(kLightMode.value, isTrue, reason: 'the stored choice was not applied');
+    expect(T.palette.brightness, Brightness.light);
   });
 }

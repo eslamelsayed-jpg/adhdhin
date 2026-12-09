@@ -60,7 +60,7 @@ class _SplashScreenState extends State<SplashScreen> {
         onTap: () => Places.load().then(_go),
         behavior: HitTestBehavior.opaque,
         child: DecoratedBox(
-          decoration: const BoxDecoration(gradient: T.background),
+          decoration: BoxDecoration(gradient: T.background),
           child: LayoutBuilder(
             builder: (context, box) {
               // The arch is the screen. It runs from near the top edge to the
@@ -133,7 +133,7 @@ class _SplashScreenState extends State<SplashScreen> {
                               color: T.gold.withValues(alpha: 0.30),
                             ),
                             const SizedBox(height: 30),
-                            const Text(
+                            Text(
                               'إِنَّ ٱلصَّلَوٰةَ كَانَتْ عَلَى\nٱلْمُؤْمِنِينَ كِتَٰبًا مَّوْقُوتًا',
                               textAlign: TextAlign.center,
                               textDirection: TextDirection.rtl,

@@ -76,12 +76,12 @@ class _MoreScreenState extends State<MoreScreen> {
         ? ''
         : (PrayerMethods.arabicName[PrayerMethods.methodFor(place.countryIso)] ?? '');
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: T.background),
+      decoration: BoxDecoration(gradient: T.background),
       child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(T.pagePadding, 14, T.pagePadding, 24),
           children: <Widget>[
-            const Text(
+            Text(
               'المزيد',
               style: TextStyle(
                 fontFamily: T.arabic,
@@ -100,7 +100,7 @@ class _MoreScreenState extends State<MoreScreen> {
                   : '${place.displayName} · ${_auto ? 'يتبع الجهاز' : 'اختيار يدوي'}',
               onTap: _pickPlace,
             ),
-            const Hairline(color: T.dividerFull),
+            Hairline(color: T.dividerFull),
             _row(
               icon: Icons.calculate_outlined,
               title: 'طريقة الحساب',
@@ -114,7 +114,7 @@ class _MoreScreenState extends State<MoreScreen> {
                     'الوقت المعروض يتبع الجدول المنشور في البلد نفسه.',
               ),
             ),
-            const Hairline(color: T.dividerFull),
+            Hairline(color: T.dividerFull),
             _row(
               icon: Icons.notifications_active_outlined,
               title: 'الأذان والإشعارات',
@@ -127,7 +127,7 @@ class _MoreScreenState extends State<MoreScreen> {
                     'البطارية وإلى السماح بالإشعارات، وإلا لن يصل الأذان والتطبيق مغلق.',
               ),
             ),
-            const Hairline(color: T.dividerFull),
+            Hairline(color: T.dividerFull),
             _row(
               icon: Icons.nightlight_outlined,
               title: 'قيام الليل',
@@ -136,7 +136,34 @@ class _MoreScreenState extends State<MoreScreen> {
                 MaterialPageRoute(builder: (_) => const QiyamScreen()),
               ),
             ),
-            const Hairline(color: T.dividerFull),
+            Hairline(color: T.dividerFull),
+            SwitchListTile.adaptive(
+              contentPadding: const EdgeInsets.symmetric(horizontal: T.pagePadding),
+              value: kLightMode.value,
+              activeThumbColor: T.gold,
+              onChanged: (v) async {
+                kLightMode.value = v;
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setBool('light', v);
+              },
+              title: Text(
+                'الوضع الفاتح',
+                style: TextStyle(
+                  fontFamily: T.arabic,
+                  fontSize: 15,
+                  color: T.textPrimary,
+                ),
+              ),
+              subtitle: Text(
+                'ورق دافئ وحبر أخضر، لا شاشة بيضاء.',
+                style: TextStyle(
+                  fontFamily: T.arabic,
+                  fontSize: 11,
+                  color: T.textMuted,
+                ),
+              ),
+            ),
+            Hairline(color: T.dividerFull),
             _row(
               icon: Icons.info_outline,
               title: 'عن التطبيق',
@@ -145,9 +172,9 @@ class _MoreScreenState extends State<MoreScreen> {
                 MaterialPageRoute(builder: (_) => const AboutScreen()),
               ),
             ),
-            const Hairline(color: T.dividerFull),
+            Hairline(color: T.dividerFull),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'أذِّن مجاني بالكامل، بدون إعلانات ولا نسخة مدفوعة، وبدون أي '
               'تتبّع للاستخدام.',
               style: TextStyle(
@@ -184,7 +211,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 children: <Widget>[
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: T.arabic,
                       fontSize: 15,
                       color: T.textPrimary,
@@ -194,7 +221,7 @@ class _MoreScreenState extends State<MoreScreen> {
                   if (subtitle.isNotEmpty)
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: T.arabic,
                         fontSize: 10.5,
                         color: T.textMuted,
@@ -204,7 +231,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ],
               ),
             ),
-            const Chevron(width: 8, height: 14, stroke: 1.4, color: T.chevronMuted),
+            Chevron(width: 8, height: 14, stroke: 1.4, color: T.chevronMuted),
           ],
         ),
       ),
@@ -224,7 +251,7 @@ class _MoreScreenState extends State<MoreScreen> {
           children: <Widget>[
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: T.arabic,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -234,7 +261,7 @@ class _MoreScreenState extends State<MoreScreen> {
             const SizedBox(height: 8),
             Text(
               body,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: T.arabic,
                 fontSize: 12.5,
                 color: T.textPrimary,

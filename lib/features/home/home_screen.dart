@@ -305,7 +305,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     child: Text(
                     'الوقت منذ ${previous?.nameAr ?? next.$1.nameAr}',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: T.arabic,
                       fontSize: 11.5,
                       color: T.textMuted,
@@ -316,7 +316,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   const Spacer(),
                   Text(
                     'حتى ${next.$1.nameAr}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: T.arabic,
                       fontSize: 11.5,
                       color: T.textMuted,
@@ -332,7 +332,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   value: fraction,
                   minHeight: 3,
                   backgroundColor: T.dividerFull,
-                  valueColor: const AlwaysStoppedAnimation<Color>(T.gold),
+                  valueColor: AlwaysStoppedAnimation<Color>(T.gold),
                 ),
               ),
             ],
@@ -350,7 +350,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 value: '$qibla°',
                 trailing: Transform.rotate(
                   angle: qibla * math.pi / 180,
-                  child: const Icon(Icons.navigation_outlined, size: 18, color: T.goldDim),
+                  child: Icon(Icons.navigation_outlined, size: 18, color: T.goldDim),
                 ),
               ),
             ),
@@ -359,7 +359,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: _tile(
                 label: 'طول النهار',
                 value: '${daylight.inHours} س ${daylight.inMinutes % 60} د',
-                trailing: const Icon(Icons.wb_sunny_outlined, size: 18, color: T.goldDim),
+                trailing: Icon(Icons.wb_sunny_outlined, size: 18, color: T.goldDim),
               ),
             ),
           ],
@@ -394,7 +394,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: T.arabic,
                     fontSize: 11.5,
                     color: T.textMuted,
@@ -411,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: T.arabic,
               fontSize: 18,
               fontWeight: FontWeight.w500,
@@ -432,10 +432,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: T.bgBottom,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: T.background),
+        decoration: BoxDecoration(gradient: T.background),
         child: SafeArea(
           child: _busy || place == null || day == null
-              ? const Center(
+              ? Center(
                   child: SizedBox(
                     width: 22,
                     height: 22,
@@ -494,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             child: Text(
                               place.displayName,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: T.arabic,
                                 fontSize: 22,
                                 fontWeight: FontWeight.w600,
@@ -504,7 +504,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Chevron(
+                          Chevron(
                             width: 9,
                             height: 16,
                             stroke: 1.5,
@@ -515,7 +515,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                       Text(
                         place.fromDevice ? 'موقعك الحالي · $subtitle' : subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 11.5,
                           color: T.textMuted,
@@ -528,7 +528,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           _now(),
                           shift: _prefs?.getInt('hijri_shift') ?? 0,
                         ).label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 11.5,
                           color: T.goldDim,
@@ -544,7 +544,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   MaterialPageRoute(builder: (_) => const AboutScreen()),
                 ),
                 behavior: HitTestBehavior.opaque,
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(6),
                   child: Icon(Icons.info_outline, size: 22, color: T.goldDim),
                 ),
@@ -554,7 +554,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
         const SizedBox(height: 26),
         ...[
-          const Text(
+          Text(
             'الصلاة القادمة',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -568,7 +568,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Text(
             isTomorrowFajr ? 'فجر الغد' : next.$1.nameAr,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: T.arabic,
               fontSize: 30,
               fontWeight: FontWeight.w600,
@@ -580,7 +580,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Text(
             _fmt(next.$1.at),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: T.arabic,
               fontSize: 34,
               fontWeight: FontWeight.w300,
@@ -593,7 +593,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             _countdown(next.$2),
             key: const Key('countdown'),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: T.arabic,
               fontSize: 12,
               color: T.textMuted,
@@ -602,7 +602,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         ],
         const SizedBox(height: 24),
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(horizontal: T.pagePadding),
           child: Hairline(color: T.dividerFull),
         ),
@@ -618,7 +618,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 _prayerRow(day.entries[i], next.$1,
                     highlight: isTomorrowFajr && i == 0),
                 if (i < day.entries.length - 1)
-                  const Hairline(color: T.dividerFull),
+                  Hairline(color: T.dividerFull),
               ],
               const SizedBox(height: 12),
               _lowerHalf(place, day, next),
@@ -633,7 +633,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Text(
                 'طريقة الحساب: ${day.methodNameAr}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: T.arabic,
                   fontSize: 10.5,
                   color: T.textMuted,
@@ -643,7 +643,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Text(
                 'التوقيت: ${place.tz}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: T.arabic,
                   fontSize: 10.5,
                   color: T.textMuted,

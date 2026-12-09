@@ -95,7 +95,7 @@ class _QiyamScreenState extends State<QiyamScreen> {
     return Scaffold(
       backgroundColor: T.bgBottom,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: T.background),
+        decoration: BoxDecoration(gradient: T.background),
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,9 +106,9 @@ class _QiyamScreenState extends State<QiyamScreen> {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.chevron_right, color: T.goldDim),
+                      icon: Icon(Icons.chevron_right, color: T.goldDim),
                     ),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'قيام الليل',
                         textAlign: TextAlign.center,
@@ -135,7 +135,7 @@ class _QiyamScreenState extends State<QiyamScreen> {
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: T.dividerFull, width: 0.7),
                       ),
-                      child: const Column(
+                      child: Column(
                         children: [
                           Text(
                             'تَتَجَافَىٰ جُنُوبُهُمْ عَنِ الْمَضَاجِعِ يَدْعُونَ رَبَّهُمْ خَوْفًا وَطَمَعًا وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ',
@@ -182,7 +182,7 @@ class _QiyamScreenState extends State<QiyamScreen> {
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: T.gold,
-                        side: const BorderSide(color: T.goldDim, width: 0.8),
+                        side: BorderSide(color: T.goldDim, width: 0.8),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
@@ -191,7 +191,7 @@ class _QiyamScreenState extends State<QiyamScreen> {
                       Text(
                         _note!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 11.5,
                           color: T.goldDim,
@@ -208,7 +208,7 @@ class _QiyamScreenState extends State<QiyamScreen> {
                             value: _on,
                             onChanged: _toggle,
                             activeThumbColor: T.gold,
-                            title: const Text(
+                            title: Text(
                               'تذكير قيام الليل',
                               style: TextStyle(
                                 fontFamily: T.arabic,
@@ -216,7 +216,7 @@ class _QiyamScreenState extends State<QiyamScreen> {
                                 color: T.textPrimary,
                               ),
                             ),
-                            subtitle: const Text(
+                            subtitle: Text(
                               'تنبيه في الوقت الذي تختاره كل ليلة.',
                               style: TextStyle(
                                 fontFamily: T.arabic,
@@ -226,10 +226,10 @@ class _QiyamScreenState extends State<QiyamScreen> {
                             ),
                           ),
                           if (_on) ...[
-                            const Hairline(color: T.dividerFull),
+                            Hairline(color: T.dividerFull),
                             ListTile(
                               onTap: _pickTime,
-                              title: const Text(
+                              title: Text(
                                 'وقت التذكير',
                                 style: TextStyle(
                                   fontFamily: T.arabic,
@@ -239,7 +239,7 @@ class _QiyamScreenState extends State<QiyamScreen> {
                               ),
                               trailing: Text(
                                 clock,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: T.arabic,
                                   fontSize: 15,
                                   color: T.gold,
