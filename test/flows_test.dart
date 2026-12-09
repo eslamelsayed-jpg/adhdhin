@@ -9,6 +9,7 @@ import 'package:adhdhin/features/adhan/adhan_playing_screen.dart';
 import 'package:adhdhin/features/adhan/prayer_adhan_screen.dart';
 import 'package:adhdhin/features/home/home_screen.dart';
 import 'package:adhdhin/features/qibla/qibla_screen.dart';
+import 'package:adhdhin/features/qiyam/qiyam_screen.dart';
 import 'package:adhdhin/main.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -153,6 +154,16 @@ void main() {
     final after = countdown();
     expect(after, isNot(equals(before)),
         reason: 'the countdown sat still while the clock moved');
+  });
+
+  testWidgets('the More list opens قيام الليل', (t) async {
+    await boot(t);
+    await tab(t, 'المزيد');
+    await t.tap(find.text('قيام الليل').first);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.byType(QiyamScreen), findsOneWidget,
+        reason: 'the قيام الليل row did not open its screen');
   });
 
   testWidgets('About shows drawn social marks and an Arabic line', (t) async {

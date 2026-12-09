@@ -10,6 +10,7 @@ import '../../data/places.dart';
 import '../../data/prayer_engine.dart';
 import '../../widgets/primitives.dart';
 import '../about/about_screen.dart';
+import '../qiyam/qiyam_screen.dart';
 import '../location/location_screen.dart';
 
 /// The fourth tab: the settings, and the way into About.
@@ -124,6 +125,15 @@ class _MoreScreenState extends State<MoreScreen> {
                 'التطبيق يجدول الأذان لكل صلاة. بعض الهواتف توقف التطبيقات في '
                     'الخلفية لتوفير البطارية، فيحتاج التطبيق إلى استثناء من تحسين '
                     'البطارية وإلى السماح بالإشعارات، وإلا لن يصل الأذان والتطبيق مغلق.',
+              ),
+            ),
+            const Hairline(color: T.dividerFull),
+            _row(
+              icon: Icons.nightlight_outlined,
+              title: 'قيام الليل',
+              subtitle: 'تلاوة وتذكير ليلي في وقت تختاره',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const QiyamScreen()),
               ),
             ),
             const Hairline(color: T.dividerFull),

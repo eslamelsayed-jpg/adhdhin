@@ -6,6 +6,7 @@ import 'package:adhdhin/core/tokens.dart';
 import 'package:adhdhin/data/adhan_player.dart';
 import 'package:adhdhin/data/muezzins.dart';
 import 'package:adhdhin/features/adhan/adhan_playing_screen.dart';
+import 'package:adhdhin/features/qiyam/qiyam_screen.dart';
 import 'package:adhdhin/data/prayer_engine.dart';
 import 'package:adhdhin/features/location/location_screen.dart';
 import 'package:flutter/services.dart';
@@ -141,6 +142,21 @@ void main() {
     await expectLater(
       find.byType(AdhanPlayingScreen),
       matchesGoldenFile('screens/09-adhan-playing.png'),
+    );
+
+    await t.pumpWidget(MaterialApp(
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        fontFamily: T.arabic,
+        scaffoldBackgroundColor: T.bgBottom,
+      ),
+      home: const QiyamScreen(),
+    ));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    await expectLater(
+      find.byType(QiyamScreen),
+      matchesGoldenFile('screens/10-qiyam.png'),
     );
   });
 }
