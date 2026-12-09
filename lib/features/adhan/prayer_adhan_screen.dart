@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/tokens.dart';
 import '../../data/adhan_player.dart';
 import '../../data/muezzins.dart';
+import '../../data/prayer_alarms.dart';
 import '../../widgets/primitives.dart';
 import '../muezzin/muezzin_screen.dart';
 import 'adhan_playing_screen.dart';
@@ -26,6 +27,8 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
   Muezzin? _voice;
   bool _on = true;
   double _volume = 0.92;
+  Reminder _pre = Reminder.off;
+  Reminder _iqa = Reminder.off;
   bool _loaded = false;
   String? _note;
 
@@ -46,6 +49,14 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
       _voice = MuezzinIndex.byId(id) ?? (voices.isEmpty ? null : voices.first);
       _on = prefs.getBool('$_key.on') ?? true;
       _volume = prefs.getDouble('$_key.vol') ?? 0.92;
+      _pre = Reminder(
+        on: prefs.getBool('pre.${widget.prayerNameAr}') ?? false,
+        minutes: prefs.getInt('pre.${widget.prayerNameAr}.min') ?? 10,
+      );
+      _iqa = Reminder(
+        on: prefs.getBool('iqa.${widget.prayerNameAr}') ?? false,
+        minutes: prefs.getInt('iqa.${widget.prayerNameAr}.min') ?? 15,
+      );
       _loaded = true;
     });
   }
@@ -70,6 +81,20 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
     await prefs.setDouble('$_key.vol', v);
     if (!mounted) return;
     setState(() => _volume = v);
+  }
+
+  Future<void> _saveReminder(String kind, Reminder r) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('$kind.${widget.prayerNameAr}', r.on);
+    await prefs.setInt('$kind.${widget.prayerNameAr}.min', r.minutes);
+    if (!mounted) return;
+    setState(() {
+      if (kind == 'pre') {
+        _pre = r;
+      } else {
+        _iqa = r;
+      }
+    });
   }
 
   Future<void> _setOn(bool v) async {
@@ -284,6 +309,22 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 14),
+                    _ReminderCard(
+                      title: 'تنبيه قبل الأذان',
+                      subtitle: 'تنبيه يساعدك على الاستعداد قبل دخول الوقت.',
+                      value: _pre,
+                      choices: const [5, 10, 15, 20, 30],
+                      onChanged: (r) => _saveReminder('pre', r),
+                    ),
+                    const SizedBox(height: 10),
+                    _ReminderCard(
+                      title: 'تنبيه الإقامة',
+                      subtitle: 'بعد الأذان بمدة تختارها، على عادة المسجد.',
+                      value: _iqa,
+                      choices: const [5, 10, 15, 20, 25],
+                      onChanged: (r) => _saveReminder('iqa', r),
+                    ),
                     const SizedBox(height: 20),
                     const Hairline(color: T.dividerFull),
                     const SizedBox(height: 12),
@@ -302,6 +343,96 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One reminder row: a switch and the minutes it fires at, drawn the same way
+/// for the pre-adhan and the iqama.
+class _ReminderCard extends StatelessWidget {
+  const _ReminderCard({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.choices,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final Reminder value;
+  final List<int> choices;
+  final ValueChanged<Reminder> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: T.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 13.5,
+                          color: T.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 10.5,
+                          height: 1.5,
+                          color: T.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch.adaptive(
+                  value: value.on,
+                  activeThumbColor: T.gold,
+                  onChanged: (v) =>
+                      onChanged(Reminder(on: v, minutes: value.minutes)),
+                ),
+              ],
+            ),
+            if (value.on)
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final m in choices)
+                    ChoiceChip(
+                      label: Text(
+                        '$m د',
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 11.5,
+                          color: m == value.minutes ? T.bgBottom : T.textPrimary,
+                        ),
+                      ),
+                      selected: m == value.minutes,
+                      selectedColor: T.gold,
+                      backgroundColor: T.tile,
+                      onSelected: (_) =>
+                          onChanged(Reminder(on: true, minutes: m)),
+                    ),
+                ],
+              ),
+          ],
         ),
       ),
     );

@@ -12,6 +12,7 @@ import '../../data/hijri_date.dart';
 import '../../data/place_store.dart';
 import '../../data/places.dart';
 import '../../data/next_prayer_notification.dart';
+import '../../data/prayer_alarms.dart';
 import '../../data/prayer_engine.dart';
 import '../../widgets/primitives.dart';
 import '../about/about_screen.dart';
@@ -98,6 +99,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _busy = false;
     });
     _syncNotification();
+    _syncReminders();
+  }
+
+  /// Re-plans the pre-adhan and iqama reminders for the day. They are derived
+  /// from the same instants the screen shows, so a reminder can never land on
+  /// a minute the app is not displaying.
+  Future<void> _syncReminders() async {
+    final day = _day;
+    final place = _place;
+    final prefs = _prefs;
+    if (day == null || place == null || prefs == null) return;
+    await PrayerAlarms.instance
+        .schedule(day: day, prefs: prefs, tzName: place.tz);
   }
 
   /// Posts the ongoing "next prayer" line, and re-posts only when the prayer
@@ -138,6 +152,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (today.day != day.day.day || today.month != day.day.month) {
       setState(() => _day = PrayerEngine.forPlace(_place!));
       _syncNotification();
+      _syncReminders();
     } else {
       setState(() {});
       _syncNotification();
