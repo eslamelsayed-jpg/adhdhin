@@ -64,7 +64,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
             padding: const EdgeInsets.symmetric(horizontal: T.pagePadding),
             child: Column(
               children: [
-                const SizedBox(height: 28),
+                const SizedBox(height: 18),
                 Text(
                   widget.prayerNameAr == null ? 'الأذان' : 'أذان ${widget.prayerNameAr}',
                   style: const TextStyle(
@@ -74,7 +74,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                     color: T.goldDim,
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(height: 14),
                 AnimatedBuilder(
                   animation: _pulse,
                   builder: (context, child) {
@@ -82,8 +82,8 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                     return Transform.scale(
                       scale: scale,
                       child: Container(
-                        width: 210,
-                        height: 210,
+                        width: 168,
+                        height: 168,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: T.surface,
@@ -97,19 +97,19 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                           ],
                         ),
                         child: const Center(
-                          child: Icon(Icons.graphic_eq, size: 64, color: T.gold),
+                          child: Icon(Icons.graphic_eq, size: 50, color: T.gold),
                         ),
                       ),
                     );
                   },
                 ),
-                const SizedBox(height: 34),
+                const SizedBox(height: 22),
                 Text(
                   widget.muezzin.nameAr,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: T.arabic,
-                    fontSize: 24,
+                    fontSize: 21,
                     fontWeight: FontWeight.w600,
                     color: T.textPrimary,
                   ),
@@ -119,7 +119,7 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                   remaining == Duration.zero ? '—' : _mmss(remaining),
                   style: const TextStyle(
                     fontFamily: T.arabic,
-                    fontSize: 34,
+                    fontSize: 30,
                     fontWeight: FontWeight.w300,
                     color: T.gold,
                     fontFeatures: [FontFeature.tabularFigures()],
@@ -130,7 +130,54 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
                   'المتبقي من الأذان',
                   style: TextStyle(fontFamily: T.arabic, fontSize: 11.5, color: T.textMuted),
                 ),
-                const Spacer(),
+                const SizedBox(height: 10),
+                // The words of the call, in the order they are said. The
+                // recording's own phrase timings are not published with it,
+                // so nothing here pretends to know which line is sounding.
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        for (final line in _adhanLines)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Text(
+                              line,
+                              textAlign: TextAlign.center,
+                              textDirection: TextDirection.rtl,
+                              style: const TextStyle(
+                                fontFamily: T.uthmani,
+                                fontSize: 15,
+                                height: 1.9,
+                                color: T.textMuted,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.headphones_outlined, size: 18),
+                    label: const Text(
+                      'متابعة في الخلفية',
+                      style: TextStyle(fontFamily: T.arabic, fontSize: 13.5),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: T.textPrimary,
+                      side: const BorderSide(color: T.dividerFull, width: 0.7),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
@@ -169,3 +216,19 @@ class _AdhanPlayingScreenState extends State<AdhanPlayingScreen>
     );
   }
 }
+
+/// The call itself, line by line.
+const List<String> _adhanLines = <String>[
+  'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ',
+  'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ',
+  'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ',
+  'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ',
+  'أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ',
+  'أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ',
+  'حَيَّ عَلَى الصَّلَاةِ',
+  'حَيَّ عَلَى الصَّلَاةِ',
+  'حَيَّ عَلَى الْفَلَاحِ',
+  'حَيَّ عَلَى الْفَلَاحِ',
+  'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ',
+  'لَا إِلَهَ إِلَّا اللَّهُ',
+];

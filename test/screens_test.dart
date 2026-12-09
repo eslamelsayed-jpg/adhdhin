@@ -2,7 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:adhdhin/main.dart';
+import 'package:adhdhin/core/tokens.dart';
 import 'package:adhdhin/data/adhan_player.dart';
+import 'package:adhdhin/data/muezzins.dart';
+import 'package:adhdhin/features/adhan/adhan_playing_screen.dart';
 import 'package:adhdhin/data/prayer_engine.dart';
 import 'package:adhdhin/features/location/location_screen.dart';
 import 'package:flutter/services.dart';
@@ -119,6 +122,26 @@ void main() {
     await _tap(t, 'المؤذن');
     await t.pump(const Duration(milliseconds: 400));
     await _shot(t, '08-muezzin-list');
+
+    // The screen that opens while the adhan sounds.
+    final voices = await MuezzinIndex.load();
+    AdhanPlayer.debugNoDisk = true;
+    AdhanPlayer.debugPlay = (m) async => true;
+    await AdhanPlayer.instance.play(voices.first);
+    await t.pumpWidget(MaterialApp(
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        fontFamily: T.arabic,
+        scaffoldBackgroundColor: T.bgBottom,
+      ),
+      home: AdhanPlayingScreen(muezzin: voices.first, prayerNameAr: 'العصر'),
+    ));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    await expectLater(
+      find.byType(AdhanPlayingScreen),
+      matchesGoldenFile('screens/09-adhan-playing.png'),
+    );
   });
 }
 

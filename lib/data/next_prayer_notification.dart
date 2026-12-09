@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:material_ui/material_ui.dart' show Color;
 
 /// The ongoing "next prayer" line in the notification shade.
 ///
@@ -75,6 +76,9 @@ class NextPrayerNotification {
           playSound: false,
           enableVibration: false,
           category: AndroidNotificationCategory.service,
+          color: const Color(0xFFD9B66A),
+          colorized: true,
+          largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
           styleInformation: BigTextStyleInformation(
             '$time — $prayerNameAr',
           ),
