@@ -78,12 +78,26 @@ class AboutScreen extends StatelessWidget {
                     const SizedBox(height: _M.ruleToSignature),
                     const Center(
                       child: Text(
-                        'صُنع بواسطة إسلام السيد',
+                        'تصميم وتطوير إسلام السيد',
                         style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: _M.signatureSize,
                           color: T.gold,
                           height: 1.6,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Center(
+                      child: Text(
+                        'Designed and developed by Eslam Elsayed',
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w400,
+                          color: T.textMuted,
+                          height: 1.3,
                         ),
                       ),
                     ),
@@ -237,9 +251,15 @@ class _MihrabPanel extends StatelessWidget {
         child: Stack(
           children: [
             const Positioned.fill(child: CustomPaint(painter: _PanelPainter())),
-            Padding(
+            // Positioned.fill gives the column the panel's own width, so the
+            // mark, the name and the rule sit on the panel's centre line
+            // instead of drifting to one side.
+            Positioned.fill(
+              child: Padding(
               padding: const EdgeInsets.only(top: _M.panelTopToIcon),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   // Drawn, not loaded: the same mark the opening screen shows,
                   // so it renders identically everywhere and at any size.
@@ -304,6 +324,7 @@ class _MihrabPanel extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
               ),
             ),
           ],
