@@ -55,7 +55,9 @@ def main():
             shutil.copyfile(path, os.path.join(RAW, 'dua.mp3'))
         elif voice_id.startswith('iqama-'):
             shutil.copyfile(path, os.path.join(RAW, voice_id.replace('-', '_') + '.mp3'))
-        elif voice_id.startswith('qiyam-') or voice_id.startswith('sunrise-'):
+        elif voice_id.startswith('sunrise-'):
+            shutil.copyfile(path, os.path.join(RAW, voice_id.replace('-', '_') + '.mp3'))
+        elif voice_id.startswith('qiyam-'):
             continue
         else:
             shutil.copyfile(path, os.path.join(RAW, 'adhan_' + voice_id.replace('-', '_') + '.mp3'))

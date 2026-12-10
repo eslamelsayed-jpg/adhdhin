@@ -77,6 +77,56 @@ void main() {
     expect(plans.map((p) => p.id).toSet(), hasLength(4));
   });
 
+  test('sunrise sounds at its own moment, shifted by the offset he set', () {
+    final entries = _day();
+    final plans = PrayerAlarms.planFor(
+      entries: entries,
+      preAdhan: const {},
+      iqama: const {},
+      sunriseOn: true,
+      sunriseOffsetMinutes: -5,
+      sunriseSoundId: 'sunrise-birds',
+    );
+    expect(plans, hasLength(1));
+    expect(plans.single.kind, AlarmKind.sunrise);
+    expect(plans.single.at, entries[1].at.subtract(const Duration(minutes: 5)));
+    expect(plans.single.voiceId, 'sunrise-birds');
+  });
+
+  test('sunrise makes no sound at all when it is off', () {
+    final plans = PrayerAlarms.planFor(
+      entries: _day(),
+      preAdhan: const {},
+      iqama: const {},
+      sunriseOn: false,
+    );
+    expect(plans.where((p) => p.kind == AlarmKind.sunrise), isEmpty);
+  });
+
+  test('the iqama is silent while its own switch is off, whatever the gaps', () {
+    final plans = PrayerAlarms.planFor(
+      entries: _day(),
+      preAdhan: const {},
+      iqama: const {'العصر': Reminder(on: true, minutes: 15)},
+      iqamaEnabled: false,
+    );
+    expect(plans.where((p) => p.kind == AlarmKind.iqama), isEmpty);
+  });
+
+  test('an iqama plan carries its own voice and that prayer\'s minutes', () {
+    final entries = _day();
+    final plans = PrayerAlarms.planFor(
+      entries: entries,
+      preAdhan: const {},
+      iqama: const {'الفجر': Reminder(on: true, minutes: 25)},
+      iqamaVoiceId: 'iqama-makkah',
+    );
+    expect(plans, hasLength(1));
+    expect(plans.single.kind, AlarmKind.iqama);
+    expect(plans.single.at, entries[0].at.add(const Duration(minutes: 25)));
+    expect(plans.single.voiceId, 'iqama-makkah');
+  });
+
   group('what has to happen at each prayer time', () {
     final base = DateTime(2026, 12, 10, 5, 7);
     final entries = <PrayerEntry>[

@@ -42,8 +42,33 @@ class AfterAdhan {
   static String iqamaVoiceId(SharedPreferences p) =>
       p.getString(iqamaVoiceKey) ?? 'iqama-makkah';
 
+  /// The per-prayer gap, stored under the same key the alarm planner reads.
   static int iqamaMinutes(SharedPreferences p, String prayer) =>
-      p.getInt('iqama.$prayer.min') ?? defaultIqamaMinutes[prayer] ?? 15;
+      p.getInt('iqa.$prayer.min') ?? defaultIqamaMinutes[prayer] ?? 15;
+
+  static Future<void> setIqamaMinutes(
+    SharedPreferences p,
+    String prayer,
+    int minutes,
+  ) async {
+    await p.setInt('iqa.$prayer.min', minutes);
+    // A gap the user has set is a gap he wants: the per-prayer reminder flag
+    // follows the switch, and the minutes are his.
+    await p.setBool('iqa.$prayer', p.getBool(iqamaOnKey) ?? false);
+  }
+
+  static Future<void> setIqamaOn(SharedPreferences p, bool on) async {
+    await p.setBool(iqamaOnKey, on);
+    for (final prayer in defaultIqamaMinutes.keys) {
+      await p.setBool('iqa.$prayer', on);
+    }
+  }
+
+  static Future<void> setDuaOn(SharedPreferences p, bool on) =>
+      p.setBool(duaOnKey, on);
+
+  static Future<void> setDuaGap(SharedPreferences p, int seconds) =>
+      p.setInt(duaGapKey, seconds);
 
   /// When the du'a starts, given when the adhan started and how long it runs.
   ///

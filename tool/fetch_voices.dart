@@ -78,9 +78,13 @@ Future<void> main(List<String> args) async {
 
   // The قيام الليل ayah, recited by المنشاوي. Small enough to always bundle;
   // it is what the nightly reminder opens.
+  // The verse as its own file, at the best bitrate everyayah carries for
+  // المنشاوي: his murattal exists there only at 128 kbps, his mujawwad at 192,
+  // and the verse is a verse either way, so the higher-quality recording wins
+  // over transcoding the lower one up.
   const qiyam = <String, String>{
     'qiyam-25-64':
-        'https://everyayah.com/data/Minshawy_Murattal_128kbps/025064.mp3',
+        'https://everyayah.com/data/Minshawy_Mujawwad_192kbps/025064.mp3',
   };
   // Sunrise is not a prayer and has no adhan: it gets a natural sound. The
   // birds are bundled because that is the one every phone should have even

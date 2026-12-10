@@ -39,7 +39,7 @@ class AlarmPlan {
 }
 
 /// What an alert sounds like. The iqama is a call of its own, not a reminder.
-enum AlarmKind { reminder, iqama }
+enum AlarmKind { reminder, iqama, sunrise }
 
 /// One prayer time and what has to happen at it: the adhan, and the shade
 /// line that names the prayer after it.
@@ -117,6 +117,10 @@ class PrayerAlarms {
     required Map<String, Reminder> preAdhan,
     required Map<String, Reminder> iqama,
     String iqamaVoiceId = 'iqama-makkah',
+    bool iqamaEnabled = true,
+    bool sunriseOn = false,
+    int sunriseOffsetMinutes = 0,
+    String sunriseSoundId = 'sunrise-birds',
   }) {
     final plans = <AlarmPlan>[];
     for (var i = 0; i < entries.length; i++) {
@@ -130,8 +134,20 @@ class PrayerAlarms {
           body: 'بعد ${pre.minutes} دقيقة يدخل وقت ${e.nameAr}.',
         ));
       }
+      // Sunrise is not a prayer: it gets its own sound at its own moment,
+      // shifted by whatever offset he set, and nothing else.
+      if (e.nameAr == 'الشروق' && sunriseOn) {
+        plans.add(AlarmPlan(
+          id: _base + i * 10 + 2,
+          at: e.at.add(Duration(minutes: sunriseOffsetMinutes)),
+          title: 'الشروق',
+          body: 'صوت الشروق.',
+          kind: AlarmKind.sunrise,
+          voiceId: sunriseSoundId,
+        ));
+      }
       final iqa = iqama[e.nameAr] ?? Reminder.off;
-      if (iqa.on && iqa.minutes > 0 && i != 1) {
+      if (iqamaEnabled && iqa.on && iqa.minutes > 0 && i != 1) {
         plans.add(AlarmPlan(
           id: _base + i * 10 + 1,
           at: e.at.add(Duration(minutes: iqa.minutes)),
@@ -243,6 +259,10 @@ class PrayerAlarms {
         preAdhan: settingsFrom(prefs, 'pre'),
         iqama: settingsFrom(prefs, 'iqa'),
         iqamaVoiceId: AfterAdhan.iqamaVoiceId(prefs),
+        iqamaEnabled: AfterAdhan.iqamaOn(prefs),
+        sunriseOn: prefs.getBool('sunrise.on') ?? false,
+        sunriseOffsetMinutes: prefs.getInt('sunrise.offset') ?? 0,
+        sunriseSoundId: prefs.getString('sunrise.sound') ?? 'sunrise-birds',
       );
       final location = tz.getLocation(tzName);
       final now = DateTime.now();
@@ -251,6 +271,7 @@ class PrayerAlarms {
       for (var i = 0; i < day.entries.length; i++) {
         await _plugin.cancel(id: _base + i * 10);
         await _plugin.cancel(id: _base + i * 10 + 1);
+        await _plugin.cancel(id: _base + i * 10 + 2);
       }
       for (final p in plans) {
         if (!p.at.isAfter(now)) continue;
@@ -259,7 +280,14 @@ class PrayerAlarms {
           title: p.title,
           body: p.body,
           scheduledDate: tz.TZDateTime.from(p.at, location),
-          notificationDetails: p.kind == AlarmKind.iqama
+          notificationDetails: p.kind == AlarmKind.sunrise
+              ? NotificationDetails(
+                  android: NotificationLook.sunrise(
+                    soundId: p.voiceId ?? 'sunrise-birds',
+                    label: 'الشروق',
+                  ),
+                )
+              : p.kind == AlarmKind.iqama
               ? NotificationDetails(
                   android: NotificationLook.iqama(
                     prayerAr: p.title.replaceAll('الإقامة · ', ''),

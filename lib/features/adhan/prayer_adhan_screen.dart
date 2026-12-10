@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/tokens.dart';
 import '../../data/adhan_player.dart';
+import '../../data/after_adhan.dart';
 import '../../data/adhan_settings.dart';
 import '../../data/muezzins.dart';
 import '../../data/prayer_alarms.dart';
@@ -29,7 +30,10 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
   bool _on = true;
   double _volume = 0.92;
   Reminder _pre = Reminder.off;
-  Reminder _iqa = Reminder.off;
+  bool _duaOn = true;
+  int _duaGap = 20;
+  bool _iqamaOn = false;
+  int _iqamaMinutes = 15;
   bool _loaded = false;
   String? _note;
 
@@ -55,10 +59,10 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
         on: prefs.getBool('pre.${widget.prayerNameAr}') ?? false,
         minutes: prefs.getInt('pre.${widget.prayerNameAr}.min') ?? 10,
       );
-      _iqa = Reminder(
-        on: prefs.getBool('iqa.${widget.prayerNameAr}') ?? false,
-        minutes: prefs.getInt('iqa.${widget.prayerNameAr}.min') ?? 15,
-      );
+      _duaOn = AfterAdhan.duaOn(prefs);
+      _duaGap = AfterAdhan.duaGapSeconds(prefs);
+      _iqamaOn = AfterAdhan.iqamaOn(prefs);
+      _iqamaMinutes = AfterAdhan.iqamaMinutes(prefs, widget.prayerNameAr);
       _loaded = true;
     });
   }
@@ -90,13 +94,35 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
     await prefs.setBool('$kind.${widget.prayerNameAr}', r.on);
     await prefs.setInt('$kind.${widget.prayerNameAr}.min', r.minutes);
     if (!mounted) return;
-    setState(() {
-      if (kind == 'pre') {
-        _pre = r;
-      } else {
-        _iqa = r;
-      }
-    });
+    setState(() => _pre = r);
+  }
+
+  Future<void> _setDuaOn(bool v) async {
+    final prefs = await SharedPreferences.getInstance();
+    await AfterAdhan.setDuaOn(prefs, v);
+    if (!mounted) return;
+    setState(() => _duaOn = v);
+  }
+
+  Future<void> _setDuaGap(int seconds) async {
+    final prefs = await SharedPreferences.getInstance();
+    await AfterAdhan.setDuaGap(prefs, seconds);
+    if (!mounted) return;
+    setState(() => _duaGap = seconds);
+  }
+
+  Future<void> _setIqamaOn(bool v) async {
+    final prefs = await SharedPreferences.getInstance();
+    await AfterAdhan.setIqamaOn(prefs, v);
+    if (!mounted) return;
+    setState(() => _iqamaOn = v);
+  }
+
+  Future<void> _setIqamaMinutes(int minutes) async {
+    final prefs = await SharedPreferences.getInstance();
+    await AfterAdhan.setIqamaMinutes(prefs, widget.prayerNameAr, minutes);
+    if (!mounted) return;
+    setState(() => _iqamaMinutes = minutes);
   }
 
   Future<void> _setOn(bool v) async {
@@ -134,6 +160,9 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // The header stays put; everything below it scrolls, because the
+              // cards now run past the bottom of a phone screen.
+
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
                 child: Row(
@@ -159,7 +188,9 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              Padding(
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: T.pagePadding),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -320,12 +351,19 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                       onChanged: (r) => _saveReminder('pre', r),
                     ),
                     const SizedBox(height: 10),
-                    _ReminderCard(
-                      title: 'تنبيه الإقامة',
-                      subtitle: 'بعد الأذان بمدة تختارها، على عادة المسجد.',
-                      value: _iqa,
-                      choices: const [5, 10, 15, 20, 25],
-                      onChanged: (r) => _saveReminder('iqa', r),
+                    _DuaCard(
+                      on: _duaOn,
+                      gapSeconds: _duaGap,
+                      onChanged: _setDuaOn,
+                      onGap: _setDuaGap,
+                    ),
+                    const SizedBox(height: 10),
+                    _IqamaCard(
+                      prayerAr: widget.prayerNameAr,
+                      on: _iqamaOn,
+                      minutes: _iqamaMinutes,
+                      onChanged: _setIqamaOn,
+                      onMinutes: _setIqamaMinutes,
                     ),
                     const SizedBox(height: 20),
                     Hairline(color: T.dividerFull),
@@ -341,6 +379,8 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                       ),
                     ),
                   ],
+                ),
+                  ),
                 ),
               ),
             ],
@@ -434,6 +474,204 @@ class _ReminderCard extends StatelessWidget {
                     ),
                 ],
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The du'a after the adhan: his switch, and how long after the adhan ends it
+/// starts. The gap is counted from the end of the call, so it means what he
+/// would expect it to mean.
+class _DuaCard extends StatelessWidget {
+  const _DuaCard({
+    required this.on,
+    required this.gapSeconds,
+    required this.onChanged,
+    required this.onGap,
+  });
+
+  final bool on;
+  final int gapSeconds;
+  final ValueChanged<bool> onChanged;
+  final ValueChanged<int> onGap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: T.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'الدعاء بعد الأذان',
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 13.5,
+                          color: T.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'بصوت الشيخ الشعراوي، بعد انتهاء الأذان.',
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 10.5,
+                          height: 1.5,
+                          color: T.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch.adaptive(
+                  value: on,
+                  activeThumbColor: T.gold,
+                  onChanged: onChanged,
+                ),
+              ],
+            ),
+            if (on) ...[
+              Text(
+                'يبدأ بعد انتهاء الأذان بـ',
+                style: TextStyle(
+                  fontFamily: T.arabic,
+                  fontSize: 11.5,
+                  color: T.textMuted,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final s in const [5, 10, 20, 30, 45])
+                    ChoiceChip(
+                      label: Text(
+                        '$s ث',
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 11.5,
+                          color: s == gapSeconds ? T.bgBottom : T.textPrimary,
+                        ),
+                      ),
+                      selected: s == gapSeconds,
+                      selectedColor: T.gold,
+                      backgroundColor: T.tile,
+                      onSelected: (_) => onGap(s),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The iqama: one switch for the feature, and this prayer's own gap in
+/// minutes, because the gap is what differs between prayers.
+class _IqamaCard extends StatelessWidget {
+  const _IqamaCard({
+    required this.prayerAr,
+    required this.on,
+    required this.minutes,
+    required this.onChanged,
+    required this.onMinutes,
+  });
+
+  final String prayerAr;
+  final bool on;
+  final int minutes;
+  final ValueChanged<bool> onChanged;
+  final ValueChanged<int> onMinutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final choices = prayerAr == 'الفجر'
+        ? const [15, 20, 25, 30]
+        : const [5, 10, 15, 20];
+    return Material(
+      color: T.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'الإقامة',
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 13.5,
+                          color: T.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'نداء الإقامة بعد الأذان بمدة تختارها.',
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 10.5,
+                          height: 1.5,
+                          color: T.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch.adaptive(
+                  value: on,
+                  activeThumbColor: T.gold,
+                  onChanged: onChanged,
+                ),
+              ],
+            ),
+            if (on) ...[
+              Text(
+                'إقامة $prayerAr بعد الأذان بـ',
+                style: TextStyle(
+                  fontFamily: T.arabic,
+                  fontSize: 11.5,
+                  color: T.textMuted,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final m in choices)
+                    ChoiceChip(
+                      label: Text(
+                        '$m د',
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 11.5,
+                          color: m == minutes ? T.bgBottom : T.textPrimary,
+                        ),
+                      ),
+                      selected: m == minutes,
+                      selectedColor: T.gold,
+                      backgroundColor: T.tile,
+                      onSelected: (_) => onMinutes(m),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

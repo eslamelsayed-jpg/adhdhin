@@ -25,6 +25,7 @@ class _SunriseScreenState extends State<SunriseScreen> {
   double _volume = 0.9;
   bool _reminder = false;
   int _reminderMinutes = 10;
+  int _offset = 0;
   String? _note;
 
   @override
@@ -42,6 +43,7 @@ class _SunriseScreenState extends State<SunriseScreen> {
       _volume = prefs.getDouble('sunrise.vol') ?? 0.9;
       _reminder = prefs.getBool('pre.الشروق') ?? false;
       _reminderMinutes = prefs.getInt('pre.الشروق.min') ?? 10;
+      _offset = prefs.getInt('sunrise.offset') ?? 0;
     });
   }
 
@@ -60,6 +62,13 @@ class _SunriseScreenState extends State<SunriseScreen> {
     await prefs.setBool('sunrise.on', v);
     if (!mounted) return;
     setState(() => _on = v);
+  }
+
+  Future<void> _setOffset(int minutes) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('sunrise.offset', minutes);
+    if (!mounted) return;
+    setState(() => _offset = minutes);
   }
 
   Future<void> _setVolume(double v) async {
@@ -236,7 +245,6 @@ class _SunriseScreenState extends State<SunriseScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
               Material(
                 color: T.surface,
                 borderRadius: BorderRadius.circular(18),
@@ -265,7 +273,60 @@ class _SunriseScreenState extends State<SunriseScreen> {
                   ),
                 ),
               ),
+                            const SizedBox(height: 14),
+              Material(
+                color: T.surface,
+                borderRadius: BorderRadius.circular(18),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'وقت الصوت',
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 13.5,
+                          color: T.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'قبل الشروق أو بعده، بالدقائق.',
+                        style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 10.5,
+                          height: 1.5,
+                          color: T.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final m in const [-15, -10, -5, 0, 5, 10, 15])
+                            ChoiceChip(
+                              key: Key('sunrise-offset-$m'),
+                              label: Text(
+                                m == 0 ? 'عند الشروق' : (m > 0 ? '+$m د' : '$m د'),
+                                style: TextStyle(
+                                  fontFamily: T.arabic,
+                                  fontSize: 11.5,
+                                  color: m == _offset ? T.bgBottom : T.textPrimary,
+                                ),
+                              ),
+                              selected: m == _offset,
+                              selectedColor: T.gold,
+                              backgroundColor: T.tile,
+                              onSelected: (_) => _setOffset(m),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: 14),
+const SizedBox(height: 14),
               Material(
                 color: T.surface,
                 borderRadius: BorderRadius.circular(18),

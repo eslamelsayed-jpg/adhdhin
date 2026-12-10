@@ -58,6 +58,46 @@ class NotificationLook {
   static const String duaChannelId = 'dua_after_adhan_v1';
   static const String iqamaChannelId = 'iqama_call_v1';
 
+  static String sunriseResourceFor(String soundId) =>
+      'sunrise_${soundId.replaceAll('-', '_')}';
+
+  static AndroidNotificationChannel sunriseChannelFor(String soundId) =>
+      AndroidNotificationChannel(
+        'sunrise_${soundId.replaceAll('-', '_')}_v1',
+        'الشروق',
+        description: 'صوت طبيعي عند الشروق.',
+        importance: Importance.max,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(sunriseResourceFor(soundId)),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        enableVibration: false,
+      );
+
+  static AndroidNotificationDetails sunrise({
+    required String soundId,
+    required String label,
+  }) =>
+      AndroidNotificationDetails(
+        'sunrise_${soundId.replaceAll('-', '_')}_v1',
+        'الشروق',
+        channelDescription: 'صوت طبيعي عند الشروق.',
+        importance: Importance.max,
+        priority: Priority.max,
+        color: accent,
+        colorized: true,
+        largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+        category: AndroidNotificationCategory.alarm,
+        autoCancel: true,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(sunriseResourceFor(soundId)),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        enableVibration: false,
+        styleInformation: BigTextStyleInformation(
+          'حان وقت الشروق.',
+          contentTitle: label,
+        ),
+      );
+
   static AndroidNotificationChannel duaChannel() => const AndroidNotificationChannel(
         duaChannelId,
         'الدعاء بعد الأذان',
