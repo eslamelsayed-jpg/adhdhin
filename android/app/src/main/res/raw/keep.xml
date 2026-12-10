@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The adhan notification plays res/raw/adhan.mp3 by name from Dart, and the
+  notification's large icon is res/drawable/ic_notification. Neither is
+  referenced from Java or Kotlin, so the release resource shrinker treats both
+  as unused and removes them: the shipped APK then has no adhan sound at all
+  and Android plays silence. Keep them by name.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/adhan,@drawable/ic_notification" />
