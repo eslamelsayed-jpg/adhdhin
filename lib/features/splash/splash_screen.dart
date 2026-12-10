@@ -15,7 +15,12 @@ import '../shell/app_shell.dart';
 /// Two seconds, tappable to skip, and it does the gazetteer load while it is on
 /// screen so the wait is not wasted.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.onSettled});
+
+  /// Called once the shell is the screen the owner is looking at. The adhan
+  /// screen waits for this: pushed any earlier, the splash's own replacement
+  /// would take it back down and the prayer would land on the home tab.
+  final VoidCallback? onSettled;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -53,6 +58,12 @@ class _SplashScreenState extends State<SplashScreen> {
             FadeTransition(opacity: animation, child: child),
       ),
     );
+    // The route is on the stack now; the shell is what the owner will be
+    // looking at once the fade finishes. A pending adhan is pushed after that
+    // frame, so it lands on top of the shell rather than on the splash.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onSettled?.call();
+    });
   }
 
   @override

@@ -5,87 +5,71 @@ import 'package:flutter_test/flutter_test.dart';
 /// What the shade card has to be true about itself before a build is worth
 /// spending, given that nobody here can install the APK and look.
 ///
-/// The card is drawn by Android from res/layout/notification_card.xml, so these
-/// read the files that end up in the package: every field the owner needs is in
-/// the layout and is filled by the code, the card is posted by one content view
-/// only (a big content view as well is what put an expand chevron on it), and
-/// the alarm that reposts it after a restart is declared.
+/// This file exists because the card was wrong twice. First it was a RemoteViews
+/// layout of our own, which Android 12 and later cut to 48dp when collapsed, so
+/// the owner saw a white card with the app's name and badge and nothing else.
+/// The card is the system template now, and these assertions hold it there.
 void main() {
-  final layout = File(
-    'android/app/src/main/res/layout/notification_card.xml',
-  ).readAsStringSync();
   final card = File(
     'android/app/src/main/kotlin/app/islam/adhdhin/PrayerCard.kt',
   ).readAsStringSync();
-  final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+  final manifest =
+      File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
 
-  test('every field the card shows at rest is in the layout', () {
-    for (final id in <String>[
-      'card_app',
-      'card_title',
-      'card_date',
-      'card_time',
-      'card_chrono',
-      'card_icon',
-    ]) {
-      expect(layout.contains('@+id/$id'), isTrue, reason: 'layout is missing $id');
-      // The badge is drawn by the layout itself; every text field is written
-      // by the code at each post.
-      if (id != 'card_icon') {
-        expect(card.contains('R.id.$id'), isTrue, reason: 'the card never fills $id');
-      }
-    }
+  test('the card names the next prayer and shows its time', () {
+    expect(card.contains('الصلاة القادمة · '), isTrue,
+        reason: 'the card must name the prayer it is counting to');
+    expect(card.contains('.setContentTitle(title)'), isTrue);
+    expect(card.contains('.setContentText(e.timeLabel)'), isTrue,
+        reason: 'the prayer time has to be on the card');
+    expect(card.contains('HijriToday.label()'), isTrue,
+        reason: 'the Hijri date sits under the title, from the phone calendar');
   });
 
-  test('the card is one content view, so there is nothing behind a chevron', () {
-    expect(card.contains('setCustomContentView(v)'), isTrue);
-    expect(card.contains('setCustomBigContentView'), isFalse,
-        reason: 'a big content view makes the card expandable, which is the chevron');
+  test('no custom content view: the system template draws the whole card', () {
+    // The exact defect: a custom view is confined to 48dp when collapsed, so
+    // everything below the first strip never reaches the shade.
+    expect(card.contains('setCustomContentView'), isFalse);
+    expect(card.contains('setCustomBigContentView'), isFalse);
   });
 
-  test('the countdown is a system Chronometer, on the timebase it counts from', () {
-    // Real ticking at rest: the system draws and advances it, not a string we
-    // write once. And its base is elapsedRealtime, not epoch milliseconds -
-    // the wrong timebase is what printed 4991:01:29.
-    expect(layout.contains('<Chronometer'), isTrue);
-    expect(card.contains('setChronometer(R.id.card_chrono'), isTrue);
-    expect(card.contains('SystemClock.elapsedRealtime()'), isTrue);
-    expect(card.contains('setChronometerCountDown(R.id.card_chrono, true)'), isTrue);
+  test('the countdown is the template chronometer, on the timebase it counts from', () {
+    expect(card.contains('.setUsesChronometer(true)'), isTrue,
+        reason: 'the system must tick it, not a string written once');
+    expect(card.contains('setChronometerCountDown(true)'), isTrue);
+    expect(card.contains('ChronometerBase.forInstant('), isTrue);
+    expect(card.contains('SystemClock.elapsedRealtime()'), isTrue,
+        reason: 'the wrong timebase is what printed 4991:01:29');
   });
 
-  test('the card comes back after a restart', () {
+  test('«الآن» belongs to the call, not to the resting card', () {
+    expect(card.contains('الآن · '), isTrue);
+    // It is chosen by the clock, not by a flag someone sets and forgets.
+    expect(card.contains('ADHAN_WINDOW_MS'), isTrue);
+    expect(card.contains('now >= it.at && now < it.at + ADHAN_WINDOW_MS'), isTrue,
+        reason: '«الآن» must end when the call ends');
+    // And the resting card counts down again afterwards.
+    expect(card.contains('setUsesChronometer(true)'), isTrue);
+  });
+
+  test('the card comes back after a restart, a clock change and a new timezone', () {
     expect(manifest.contains('RECEIVE_BOOT_COMPLETED'), isTrue);
     expect(manifest.contains('.PrayerCardReceiver'), isTrue);
     expect(manifest.contains('android.intent.action.BOOT_COMPLETED'), isTrue);
-  });
-
-  test('our own frame is gone: no border, no radius of our own', () {
-    final bg = File(
-      'android/app/src/main/res/drawable/notification_card_bg.xml',
-    ).readAsStringSync();
-    expect(bg.contains('<stroke'), isFalse);
-    expect(bg.contains('android:radius'), isFalse);
+    expect(manifest.contains('android.intent.action.TIME_SET'), isTrue);
+    expect(manifest.contains('android.intent.action.TIMEZONE_CHANGED'), isTrue);
   });
 
   test('exactly one thing posts the shade card', () {
-    // The card was posted twice - once by a Dart notification and once by the
-    // native RemoteViews card - and both rows said the same words. One poster
-    // now: the native card. Any Dart file that posts the next-prayer line again
-    // would bring the second row back.
     final dart = Directory('lib')
         .listSync(recursive: true)
         .whereType<File>()
         .where((f) => f.path.endsWith('.dart'));
     for (final f in dart) {
-      final text = f.readAsStringSync();
-      expect(text.contains('NextPrayerNotification'), isFalse,
+      expect(f.readAsStringSync().contains('NextPrayerNotification'), isFalse,
           reason: '${f.path} posts the shade card a second time');
     }
-    final kotlin = File(
-      'android/app/src/main/kotlin/app/islam/adhdhin/PrayerCard.kt',
-    ).readAsStringSync();
-    expect(kotlin.contains('nm.notify(ID, n)'), isTrue);
-    // The sweep that clears a card left behind by an older build.
+    expect(card.contains('nm.notify(ID,'), isTrue);
     final alarms = File('lib/data/prayer_alarms.dart').readAsStringSync();
     expect(alarms.contains('_sweptKey'), isTrue,
         reason: 'an old card survives an update unless it is cancelled once');

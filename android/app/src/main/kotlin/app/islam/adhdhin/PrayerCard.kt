@@ -8,17 +8,17 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
-import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import org.json.JSONArray
 
 /**
  * The ongoing next-prayer card.
  *
- * Android's own template draws a white card whatever the app asks for, so the
- * card he asked for - our green, our ornament, our text - is a RemoteViews
- * layout of our own. The countdown is a Chronometer, which the system ticks
- * every second with the app closed. It is handed an elapsedRealtime base: a
+ * The card is the system's own notification template, not a layout of our own:
+ * on Android 12 and later a custom content view is cut to 48dp when collapsed,
+ * which is how the owner came to see a white card with only the app's name and
+ * badge on it. The countdown is the template's Chronometer, which the system
+ * ticks every second with the app closed. It is handed an elapsedRealtime base: a
  * Chronometer handed a wall-clock base counts from the wrong timebase, which is
  * how the owner came to see "4991:01:29" under the prayer name.
  *
@@ -76,7 +76,18 @@ object PrayerCard {
     fun onAlarm(ctx: Context) {
         // The tested rule, not an inline comparison: the card may only ever name
         // a prayer that is still ahead, however late this alarm arrives.
-        val next = PrayerQueue.next(readQueue(ctx), System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val queue = readQueue(ctx)
+        // A prayer whose adhan is being called right now: the card says «الآن»
+        // for as long as the call lasts, then goes back to the next prayer and
+        // its countdown.
+        val calling = queue.lastOrNull { now >= it.at && now < it.at + ADHAN_WINDOW_MS }
+        if (calling != null) {
+            post(ctx, calling, calling = true)
+            armAt(ctx, calling.at + ADHAN_WINDOW_MS, SAFETY_REQUEST)
+            return
+        }
+        val next = PrayerQueue.next(queue, now)
         if (next == null) {
             // Nothing known ahead: leave whatever is up rather than replace it
             // with a prayer that has already passed.
@@ -109,31 +120,28 @@ object PrayerCard {
         }
     }
 
-    private fun post(ctx: Context, e: PrayerQueue.Entry) {
+    /**
+     * The card itself.
+     *
+     * It used to be our own RemoteViews layout. On Android 12 and later a
+     * notification with a custom content view is put inside the system frame
+     * and its collapsed height is cut to 48dp, so a card that needs four lines
+     * and a 112dp mark lost everything below the first strip: the owner saw the
+     * app's name and its badge on a white card, with no prayer, no date and no
+     * countdown - "not the notification we agreed on".
+     *
+     * So the card is the system's own template now, which every phone draws in
+     * full: title, time, sub-text and a Chronometer the system ticks every
+     * second with the app closed. The mark rides as the large icon beside the
+     * text, the way the card he compared it with does.
+     */
+    private fun post(ctx: Context, e: PrayerQueue.Entry, calling: Boolean = false) {
         ensureChannel(ctx)
-        val v = RemoteViews(ctx.packageName, R.layout.notification_card)
-        v.setTextViewText(R.id.card_app, ctx.getString(R.string.app_name))
-        v.setTextViewText(R.id.card_title, "الصلاة القادمة · ${e.prayer}")
-        // The Hijri date and weekday, from the phone's own calendar, so the
-        // card never disagrees with the rest of the phone by a day.
-        v.setTextViewText(R.id.card_date, HijriToday.label())
-        v.setTextViewText(R.id.card_time, e.timeLabel)
-        // The owner's card carries no muezzin name: badge, prayer, time, and a
-        // countdown that ticks in the resting state.
-        //
-        // Chronometer counts from SystemClock.elapsedRealtime, not from the wall
-        // clock, so the base is the prayer's wall-clock instant translated into
-        // that timebase. Handing it epoch milliseconds directly is what made it
-        // print 4991:01:29.
         val base = ChronometerBase.forInstant(
             at = e.at,
             nowWall = System.currentTimeMillis(),
             nowElapsed = SystemClock.elapsedRealtime(),
         )
-        v.setChronometer(R.id.card_chrono, base, null, true)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            v.setChronometerCountDown(R.id.card_chrono, true)
-        }
 
         val open = PendingIntent.getActivity(
             ctx, 0,
@@ -143,38 +151,54 @@ object PrayerCard {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val n = NotificationCompat.Builder(ctx, CHANNEL)
+        val title = if (calling) "الآن · ${e.prayer}" else "الصلاة القادمة · ${e.prayer}"
+        val b = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_adhan)
             // One app, one mark: the same circular badge every other
-            // notification from this app shows, not the plain small icon alone.
+            // notification from this app shows, set beside the text.
             .setLargeIcon(
                 android.graphics.BitmapFactory.decodeResource(
                     ctx.resources, R.drawable.ic_large_badge
                 )
             )
-            // No setColor: that is what filled the header's icon circle with
-            // our dark green, so the small icon read as a crescent on a green
-            // disc rather than as the app's own mark on the shade's background.
-
-            // Content view only. Setting a big content view as well makes
-            // Android treat the card as expandable, which is what put the
-            // chevron on it: the owner's card must be readable at rest, with
-            // nothing held behind an expand.
-            .setCustomContentView(v)
+            .setContentTitle(title)
+            .setContentText(e.timeLabel)
+            // The Hijri date and the weekday, from the phone's own calendar, so
+            // the card never disagrees with the rest of the phone by a day.
+            .setSubText(HijriToday.label())
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)
-            .setShowWhen(false)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(open)
-            .build()
+
+        if (calling) {
+            // While the adhan is being called there is nothing to count down
+            // to: the card says so and carries the prayer's own time.
+            b.setShowWhen(false)
+        } else {
+            // The ticking countdown, in the system's own chronometer: it keeps
+            // running with the app closed, and it is handed an elapsedRealtime
+            // base, the timebase it counts from.
+            b.setWhen(base).setShowWhen(true).setUsesChronometer(true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                b.setChronometerCountDown(true)
+            }
+        }
 
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-        nm.notify(ID, n)
+        nm.notify(ID, b.build())
     }
+
+    /**
+     * How long «الآن» stays on the card: the length of a call, with the room the
+     * longest bundled recording takes. It only decides how long the card says
+     * "now"; the adhan's own notification is not affected.
+     */
+    private const val ADHAN_WINDOW_MS = 300_000L
 
     private const val SAFETY_DELAY_MS = 120_000L
     private const val SAFETY_REQUEST = 1002

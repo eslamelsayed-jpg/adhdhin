@@ -34,11 +34,20 @@ class _AdhdhinAppState extends State<AdhdhinApp> {
   /// from a cold start, so the navigator is reachable by key.
   final GlobalKey<NavigatorState> _nav = GlobalKey<NavigatorState>();
 
+  /// False until the splash has handed over to the shell. An adhan that arrives
+  /// before that is held, not pushed: the splash replaces the route it was
+  /// pushed on, and the screen would disappear with it.
+  bool _shellReady = false;
+
   @override
   void initState() {
     super.initState();
     kLightMode.addListener(_modeChanged);
     AdhanArrival.pending.addListener(_showAdhan);
+    // The adhan can already be waiting: a tap that started the app from cold is
+    // taken before runApp, when no listener exists yet, and a ValueNotifier
+    // does not replay a value to a listener that arrives later.
+    if (AdhanArrival.pending.value != null) _showAdhan();
     _restore();
   }
 
@@ -46,6 +55,7 @@ class _AdhdhinAppState extends State<AdhdhinApp> {
   void _showAdhan() {
     final call = AdhanArrival.pending.value;
     if (call == null) return;
+    if (!_shellReady) return;
     final nav = _nav.currentState;
     if (nav == null) {
       // Still on the splash: try again once a frame has been laid out.
@@ -107,7 +117,12 @@ class _AdhdhinAppState extends State<AdhdhinApp> {
         ),
       ),
       navigatorKey: _nav,
-      home: const SplashScreen(),
+      home: SplashScreen(
+        onSettled: () {
+          _shellReady = true;
+          _showAdhan();
+        },
+      ),
     );
   }
 }
