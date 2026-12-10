@@ -1,0 +1,26 @@
+{
+  "before": {
+    "الفجر": "abu-hazim",
+    "الظهر": "afasy",
+    "العصر": "nasr-qatami",
+    "المغرب": "makkah-haram",
+    "العشاء": "yasser-dosari"
+  },
+  "after": {
+    "الفجر": "fajr-haram",
+    "الظهر": "afasy",
+    "العصر": "nasr-qatami",
+    "المغرب": "makkah-haram",
+    "العشاء": "yasser-dosari"
+  },
+  "changed": [
+    "الفجر"
+  ],
+  "unchanged": [
+    "الظهر",
+    "العصر",
+    "المغرب",
+    "العشاء"
+  ],
+  "chosen": "أذان الفجر — الحرم"
+}
