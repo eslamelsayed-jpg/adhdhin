@@ -6,14 +6,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// A render of the adhan screen while the call is playing, for the owner to
-/// look at before it is built: the accepted screen, the word أذِّن gone, and the
-/// line being called alone in its place.
+/// Renders of the adhan screen for the owner to look at before it is built.
+///
+/// The background is the screen he already has on his phone - the gradient, the
+/// arch outline, the warm light behind the mark, the darkening at the edges -
+/// and the only thing new is the line being called, in the space the word أذِّن
+/// used to take.
 Future<void> _fonts() async {
   for (final e in <String, List<String>>{
     'PlexArabic': <String>['assets/fonts/IBMPlexSansArabic-Regular.ttf'],
-    'PlexArabicBold': <String>['assets/fonts/IBMPlexSansArabic-Bold.ttf'],
     'Amiri': <String>['assets/fonts/Amiri-Regular.ttf'],
+    'Scheherazade': <String>['assets/fonts/ScheherazadeNew-Regular.ttf'],
+    'NotoNaskh': <String>['assets/fonts/NotoNaskhArabic-Regular.ttf'],
     'Uthmanic': <String>['assets/fonts/UthmanicHafs1Ver09.otf'],
   }.entries) {
     final loader = FontLoader(e.key);
@@ -25,21 +29,93 @@ Future<void> _fonts() async {
   }
 }
 
-Widget _arch({required Widget child}) {
-  return Container(
-    margin: const EdgeInsets.symmetric(horizontal: 18),
-    decoration: BoxDecoration(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(180)),
-      border: Border.all(color: T.archBorder, width: 1),
+/// The live line: gold, with light behind it and a soft dark lift underneath,
+/// so it sits in the screen rather than on it. No outline, no emboss.
+Widget _liveLine(String text, {String family = 'Amiri', double size = 40}) {
+  return Text(
+    text,
+    textAlign: TextAlign.center,
+    maxLines: 2,
+    style: TextStyle(
+      fontFamily: family,
+      fontSize: size,
+      height: 1.7,
+      color: T.gold,
+      shadows: <Shadow>[
+        Shadow(color: T.gold.withValues(alpha: 0.55), blurRadius: 26),
+        Shadow(color: T.gold.withValues(alpha: 0.30), blurRadius: 8),
+        Shadow(
+          color: Colors.black.withValues(alpha: 0.50),
+          blurRadius: 7,
+          offset: const Offset(0, 3),
+        ),
+      ],
     ),
-    child: child,
+  );
+}
+
+Widget _background(Widget child) {
+  return Stack(
+    children: [
+      Positioned.fill(
+        child: DecoratedBox(decoration: BoxDecoration(gradient: T.background)),
+      ),
+      // The warm light behind the mark.
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0, -0.42),
+              radius: 0.8,
+              colors: <Color>[
+                T.gold.withValues(alpha: 0.18),
+                T.gold.withValues(alpha: 0.05),
+                Colors.transparent,
+              ],
+              stops: const <double>[0.0, 0.42, 1.0],
+            ),
+          ),
+        ),
+      ),
+      // And the edges darkening away from it.
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment.center,
+              radius: 1.0,
+              colors: <Color>[
+                Colors.transparent,
+                T.bgBottom.withValues(alpha: 0.60),
+              ],
+              stops: const <double>[0.5, 1.0],
+            ),
+          ),
+        ),
+      ),
+      // The mihrab arch.
+      Positioned.fill(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 0),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(180)),
+              border: Border.all(color: T.archBorder, width: 1),
+            ),
+          ),
+        ),
+      ),
+      Positioned.fill(child: child),
+    ],
   );
 }
 
 void main() {
   setUpAll(_fonts);
 
-  testWidgets('the adhan screen with the line being called', (t) async {
+  testWidgets('the adhan screen, with the prayer named and the line called',
+      (t) async {
     ui.Image? mark;
     await t.runAsync(() async {
       final b = File(
@@ -52,10 +128,6 @@ void main() {
     t.view.physicalSize = const Size(411 * 2.5, 915 * 2.5);
     addTearDown(t.view.reset);
 
-    // The longest line in the call, with its tashkeel: if this fits without
-    // shrinking, every other line does.
-    const line = 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ';
-
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
@@ -65,81 +137,65 @@ void main() {
         textDirection: TextDirection.rtl,
         child: Scaffold(
           backgroundColor: T.bgBottom,
-          body: DecoratedBox(
-            decoration: BoxDecoration(gradient: T.background),
-            child: SafeArea(
+          body: _background(
+            SafeArea(
               child: Column(
                 children: [
-                  const SizedBox(height: 24),
-                  Expanded(
-                    child: _arch(
-                      child: Column(
-                        children: [
-                          const SizedBox(height: 84),
-                          SizedBox(
-                            width: 150,
-                            height: 150,
-                            child: mark == null
-                                ? null
-                                : RawImage(image: mark, fit: BoxFit.contain),
-                          ),
-                          const SizedBox(height: 26),
-                          Text('A D H D H I N',
-                              style: TextStyle(
-                                  fontFamily: T.arabic,
-                                  fontSize: 13,
-                                  letterSpacing: 6,
-                                  color: T.gold)),
-                          const SizedBox(height: 12),
-                          Text('أوقات الصلاة والأذان',
-                              style: TextStyle(
-                                  fontFamily: T.arabic,
-                                  fontSize: 15,
-                                  color: T.goldDim)),
-
-                          const SizedBox(height: 34),
-                          // The live line: fixed box of two rows, so a long
-                          // phrase wraps rather than shrinking, and the screen
-                          // does not resize between phrases.
-                          SizedBox(
-                            height: 168,
-                            child: Center(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 22),
-                                child: Text(
-                                  line,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  style: TextStyle(
-                                    fontFamily: 'Amiri',
-                                    fontSize: 40,
-                                    height: 1.75,
-                                    color: T.gold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          const Spacer(),
-                        ],
+                  const SizedBox(height: 40),
+                  SizedBox(
+                    width: 150,
+                    height: 150,
+                    child: mark == null
+                        ? null
+                        : RawImage(image: mark, fit: BoxFit.contain),
+                  ),
+                  const SizedBox(height: 18),
+                  Text('A D H D H I N',
+                      style: TextStyle(
+                          fontFamily: T.arabic,
+                          fontSize: 13,
+                          letterSpacing: 6,
+                          color: T.gold)),
+                  const SizedBox(height: 12),
+                  Text('أوقات الصلاة والأذان',
+                      style: TextStyle(
+                          fontFamily: T.arabic, fontSize: 15, color: T.goldDim)),
+                  const Spacer(),
+                  // Which adhan this is. Reserved space, so a longer prayer
+                  // name does not move anything else.
+                  SizedBox(
+                    height: 26,
+                    child: Center(
+                      child: Text('أذان العصر الآن',
+                          style: TextStyle(
+                              fontFamily: T.arabic,
+                              fontSize: 16,
+                              color: T.goldDim)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 170,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: _liveLine('أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ'),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const Spacer(),
                   Container(width: 46, height: 1, color: T.dividerShort),
                   const SizedBox(height: 22),
                   Text(
                     'إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'Uthmanic',
-                      fontSize: 21,
-                      height: 1.9,
-                      color: T.gold,
-                    ),
+                        fontFamily: 'Uthmanic',
+                        fontSize: 21,
+                        height: 1.9,
+                        color: T.gold),
                   ),
-                  const SizedBox(height: 34),
+                  const SizedBox(height: 40),
                 ],
               ),
             ),
@@ -151,6 +207,55 @@ void main() {
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('proof/adhan-line.png'),
+    );
+  });
+
+  testWidgets('three faces for the live line', (t) async {
+    t.view.devicePixelRatio = 2.5;
+    t.view.physicalSize = const Size(411 * 2.5, 460 * 2.5);
+    addTearDown(t.view.reset);
+    const line = 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ';
+    await t.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          backgroundColor: T.bgBottom,
+          body: _background(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final f in const <List<String>>[
+                    <String>['Amiri', 'AMIRI'],
+                    <String>['Scheherazade', 'SCHEHERAZADE NEW'],
+                    <String>['NotoNaskh', 'NOTO NASKH ARABIC'],
+                  ]) ...[
+                    Text(f[1],
+                        style: TextStyle(
+                            fontFamily: T.arabic,
+                            fontSize: 10,
+                            letterSpacing: 1.4,
+                            color: T.textMuted)),
+                    const SizedBox(height: 4),
+                    _liveLine(line, family: f[0], size: 30),
+                    const SizedBox(height: 20),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('proof/adhan-fonts.png'),
     );
   });
 }
