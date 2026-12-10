@@ -236,7 +236,9 @@ class NotificationLook {
       icon: smallIcon,
       color: accent,
       colorized: true,
-      largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+      // The circular badge: the app's mark in a green disc, drawn the way the
+      // reference notification draws it, instead of the square launcher art.
+      largeIcon: const DrawableResourceAndroidBitmap('ic_large_badge'),
       ongoing: true,
       autoCancel: false,
       onlyAlertOnce: true,
