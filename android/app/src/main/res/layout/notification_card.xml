@@ -4,24 +4,35 @@
   from its own template, so it is our green card and not a white system card.
 
   Direction is rtl: this is an Arabic app, so the text column starts on the
-  right and the ornament sits at the end, on the left. Every line is single
-  line with an ellipsis, so a narrow screen shortens a line instead of cutting
-  the card. The countdown is a Chronometer: the system ticks it every second with
-  the app closed, and it is handed an elapsedRealtime base, which is the timebase
-  it counts from. (Given a wall-clock base instead it counted from a moment that
-  never was, which is how the card came to print 4991:01:29.) Its digits come
-  from DateUtils.formatElapsedTime, which formats with the default locale's
-  Formatter: in an Arabic locale that is Arabic-Indic digits, ١:٢٢:١٣.
+  right and the ornament sits at the end, on the left.
+
+  The proportions follow the card the owner pointed at as the shape he wants: the
+  ornament is not an icon beside the text, it is a large mark set into the card
+  and taking roughly the left third of it, and the text block is right aligned
+  and fills the rest, with the headline clearly larger than the line under it.
+  The card is tall enough to hold all four lines without squeezing. There is no
+  border, no inset and no rounded panel of our own: the system draws the
+  notification's frame, and a second frame inside it is what he asked to be rid
+  of.
+
+  Every line is single line with an ellipsis, so a narrow screen shortens a line
+  instead of cutting the card. The countdown is a Chronometer: the system ticks
+  it every second with the app closed, and it is handed an elapsedRealtime base,
+  which is the timebase it counts from. (Given a wall-clock base instead it
+  counted from a moment that never was, which is how the card came to print
+  4991:01:29.) Its digits come from DateUtils.formatElapsedTime, which formats
+  with the default locale's Formatter: in an Arabic locale that is Arabic-Indic
+  digits, ١:٢٢:١٣.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layoutDirection="rtl"
     android:background="@drawable/notification_card_bg"
-    android:paddingStart="14dp"
-    android:paddingEnd="10dp"
-    android:paddingTop="11dp"
-    android:paddingBottom="11dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="0dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
@@ -29,65 +40,58 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:gravity="end"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/card_app"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#8FB39C"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/card_title"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="19sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/card_time"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#D9B66A"
             android:textSize="14sp" />
 
-        <LinearLayout
+        <Chronometer
+            android:id="@+id/card_chrono"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <Chronometer
-                android:id="@+id/card_chrono"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="#D9B66A"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:layout_marginTop="4dp"
+            android:textColor="#D9B66A"
+            android:textSize="17sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- The app's own badge, the round أذِّن mark, with a gold hairline so a
-         green disc on a green card still reads. -->
+    <!-- The app's own badge, set into the card and large: the mark carries the
+         left third, the way the card he compared it with does. -->
     <ImageView
         android:id="@+id/card_icon"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_marginEnd="10dp"
-        android:background="@drawable/notification_badge_ring"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:layout_marginEnd="6dp"
+        android:layout_marginStart="6dp"
         android:contentDescription="@string/app_name"
-        android:padding="2dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_large_badge" />
 </LinearLayout>

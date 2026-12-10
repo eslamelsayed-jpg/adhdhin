@@ -40,26 +40,26 @@ Widget _card({
 }) {
   return Container(
     width: width,
-    padding: const EdgeInsets.fromLTRB(10, 11, 14, 11),
+    padding: const EdgeInsets.fromLTRB(16, 14, 6, 14),
     color: _green,
     child: Row(
       children: [
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('أذِّن',
                   style: TextStyle(
-                      fontFamily: T.arabic, fontSize: 10, color: _muted)),
-              const SizedBox(height: 1),
+                      fontFamily: T.arabic, fontSize: 11, color: _muted)),
+              const SizedBox(height: 3),
               Text('الصلاة القادمة · $prayer',
                   style: TextStyle(
                       fontFamily: T.arabic,
-                      fontSize: 16,
+                      fontSize: 19,
                       fontWeight: FontWeight.w700,
                       color: Colors.white)),
-              const SizedBox(height: 1),
+              const SizedBox(height: 3),
               Text(timeLabel,
                   style: TextStyle(
                       fontFamily: T.arabic, fontSize: 14, color: _gold)),
@@ -67,21 +67,21 @@ Widget _card({
               Text(countdown,
                   style: TextStyle(
                       fontFamily: T.arabic,
-                      fontSize: 15,
+                      fontSize: 17,
                       fontWeight: FontWeight.w700,
                       color: _gold)),
             ],
           ),
         ),
-        const SizedBox(width: 10),
-        Container(
-          width: 64,
-          height: 64,
-          padding: const EdgeInsets.all(2),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 112,
+          height: 112,
           child: badge == null
               ? null
-              : ClipOval(child: RawImage(image: badge, fit: BoxFit.cover)),
+              : RawImage(image: badge, fit: BoxFit.contain),
         ),
+        const SizedBox(width: 6),
       ],
     ),
   );
