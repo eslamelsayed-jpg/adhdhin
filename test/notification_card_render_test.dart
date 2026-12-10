@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:adhdhin/core/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,15 +35,26 @@ Future<void> _loadFonts() async {
 void main() {
   testWidgets('render of the next-prayer card', (t) async {
     await _loadFonts();
+    // The badge, decoded up front: a golden captured before the image decoder
+    // has run shows an empty ring.
+    ui.Image? badge;
+    await t.runAsync(() async {
+      final bytes = File(
+        'android/app/src/main/res/drawable-xxxhdpi/ic_large_badge.png',
+      ).readAsBytesSync();
+      final codec = await ui.instantiateImageCodec(bytes);
+      badge = (await codec.getNextFrame()).image;
+    });
     t.view.devicePixelRatio = 3;
     t.view.physicalSize = const Size(411 * 3, 200 * 3);
     addTearDown(t.view.reset);
 
-    const green = Color(0xFF1B4D32);
-    const stroke = Color(0xFF3A6B4E);
+    // Straight from the badge: a green a shade deeper than the badge's disc,
+    // the badge's own gold, and the muted green of its rim.
+    const green = Color(0xFF173F29);
+    const stroke = Color(0xFF3E7A56);
     const gold = Color(0xFFD9B66A);
     const muted = Color(0xFF8FB39C);
-    const soft = Color(0xFFA9CBB7);
 
     Widget card = Directionality(
       textDirection: TextDirection.rtl,
@@ -75,35 +87,30 @@ void main() {
                   Text('11:49 ص',
                       style: TextStyle(
                           fontFamily: T.arabic, fontSize: 14, color: gold)),
-                  const SizedBox(height: 1),
-                  Text('ناصر القطامي',
+                  const SizedBox(height: 4),
+                  Text('02:14:07',
+                      textDirection: TextDirection.ltr,
                       style: TextStyle(
-                          fontFamily: T.arabic, fontSize: 11, color: soft)),
-                  const SizedBox(height: 3),
-                  Row(
-                    children: [
-                      Text('02:14:07',
-                          textDirection: TextDirection.ltr,
-                          style: TextStyle(
-                              fontFamily: T.arabic,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: gold)),
-                      const SizedBox(width: 6),
-                      Text('الوقت المتبقي',
-                          style: TextStyle(
-                              fontFamily: T.arabic, fontSize: 10, color: muted)),
-                    ],
-                  ),
+                          fontFamily: T.arabic,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: gold)),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            // The ornament: mihrab and crescent, faint, at the end of the row.
-            SizedBox(
-              width: 72,
-              height: 72,
-              child: CustomPaint(painter: _OrnamentPainter()),
+            const SizedBox(width: 10),
+            // The app's own badge, with the gold hairline the layout uses.
+            Container(
+              width: 64,
+              height: 64,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: gold.withValues(alpha: 0.7), width: 1),
+              ),
+              child: ClipOval(
+                child: RawImage(image: badge, fit: BoxFit.cover),
+              ),
             ),
           ],
         ),
@@ -131,35 +138,4 @@ void main() {
       );
     }
   });
-}
-
-class _OrnamentPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..color = const Color(0x66A9CBB7);
-    final arch = Path()
-      ..moveTo(w * 0.25, h * 0.83)
-      ..lineTo(w * 0.25, h * 0.42)
-      ..cubicTo(w * 0.25, h * 0.18, w * 0.36, h * 0.18, w * 0.5, h * 0.18)
-      ..cubicTo(w * 0.64, h * 0.18, w * 0.75, h * 0.18, w * 0.75, h * 0.42)
-      ..lineTo(w * 0.75, h * 0.83);
-    canvas.drawPath(arch, line);
-    canvas.drawLine(Offset(w * 0.19, h * 0.83), Offset(w * 0.81, h * 0.83), line);
-    final outer = Path()
-      ..addOval(Rect.fromCircle(center: Offset(w * 0.5, h * 0.5), radius: w * 0.125));
-    final inner = Path()
-      ..addOval(Rect.fromCircle(
-          center: Offset(w * 0.56, h * 0.48), radius: w * 0.12));
-    canvas.drawPath(
-      Path.combine(PathOperation.difference, outer, inner),
-      Paint()..color = const Color(0x59D9B66A),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

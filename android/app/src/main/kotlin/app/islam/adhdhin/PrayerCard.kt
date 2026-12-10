@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import org.json.JSONArray
@@ -116,12 +115,8 @@ object PrayerCard {
         v.setTextViewText(R.id.card_app, ctx.getString(R.string.app_name))
         v.setTextViewText(R.id.card_title, "الصلاة القادمة · ${e.prayer}")
         v.setTextViewText(R.id.card_time, e.timeLabel)
-        if (e.muezzin.isBlank()) {
-            v.setViewVisibility(R.id.card_muezzin, View.GONE)
-        } else {
-            v.setViewVisibility(R.id.card_muezzin, View.VISIBLE)
-            v.setTextViewText(R.id.card_muezzin, e.muezzin)
-        }
+        // The owner's card carries no muezzin name: badge, prayer, time,
+        // countdown, nothing else.
         v.setChronometer(R.id.card_chrono, e.at, null, true)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             v.setChronometerCountDown(R.id.card_chrono, true)

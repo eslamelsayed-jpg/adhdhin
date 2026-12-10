@@ -58,16 +58,6 @@
             android:textColor="#D9B66A"
             android:textSize="14sp" />
 
-        <TextView
-            android:id="@+id/card_muezzin"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="#A9CBB7"
-            android:textSize="11sp" />
-
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -80,26 +70,21 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#D9B66A"
-                android:textSize="13sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/card_remaining"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="@string/card_remaining"
-                android:textColor="#8FB39C"
-                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 
+    <!-- The app's own badge, the round أذِّن mark, with a gold hairline so a
+         green disc on a green card still reads. -->
     <ImageView
         android:id="@+id/card_icon"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:layout_marginEnd="8dp"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/notification_badge_ring"
         android:contentDescription="@string/app_name"
+        android:padding="2dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/notification_ornament" />
+        android:src="@drawable/ic_large_badge" />
 </LinearLayout>
