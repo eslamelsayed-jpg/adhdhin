@@ -46,7 +46,7 @@ Widget _card({
       children: [
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('أذِّن',
@@ -112,6 +112,12 @@ void main() {
 
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
+      // Rendered as the app renders it: Arabic locale, Arabic direction. A
+      // widget test in the default English locale shows an LTR tree, which is
+      // how a start-aligned block in an RTL layout stayed invisible.
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
@@ -164,6 +170,12 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
+      // Rendered as the app renders it: Arabic locale, Arabic direction. A
+      // widget test in the default English locale shows an LTR tree, which is
+      // how a start-aligned block in an RTL layout stayed invisible.
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(

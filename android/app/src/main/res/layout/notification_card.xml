@@ -6,6 +6,11 @@
   Direction is rtl: this is an Arabic app, so the text column starts on the
   right and the ornament sits at the end, on the left.
 
+  Alignment inside the text block is `start`, not `end`: this layout is rtl, so
+  start is the right edge. With `end` the lines were flush left, hugging the
+  ornament and leaving dead space at the right, which reads as text in the
+  middle rather than text on the right.
+
   The proportions follow the card the owner pointed at as the shape he wants: the
   ornament is not an icon beside the text, it is a large mark set into the card
   and taking roughly the left third of it, and the text block is right aligned
@@ -40,7 +45,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:gravity="end"
+        android:gravity="start"
         android:orientation="vertical">
 
         <TextView
