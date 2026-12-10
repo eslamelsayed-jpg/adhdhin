@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import org.json.JSONArray
@@ -16,10 +17,10 @@ import org.json.JSONArray
  *
  * Android's own template draws a white card whatever the app asks for, so the
  * card he asked for - our green, our ornament, our text - is a RemoteViews
- * layout of our own. The remaining time is written as Arabic words and refreshed
- * by an alarm: it was a Chronometer before, and a Chronometer handed a wall-clock
- * base counts from the wrong timebase, which is how the owner came to see
- * "4991:01:29" under the prayer name.
+ * layout of our own. The countdown is a Chronometer, which the system ticks
+ * every second with the app closed. It is handed an elapsedRealtime base: a
+ * Chronometer handed a wall-clock base counts from the wrong timebase, which is
+ * how the owner came to see "4991:01:29" under the prayer name.
  *
  * The card has to name the *next* prayer at every prayer time. A Dart timer
  * cannot do that with the app closed, so the app writes the coming prayer times
@@ -116,9 +117,22 @@ object PrayerCard {
         v.setTextViewText(R.id.card_app, ctx.getString(R.string.app_name))
         v.setTextViewText(R.id.card_title, "الصلاة القادمة · ${e.prayer}")
         v.setTextViewText(R.id.card_time, e.timeLabel)
-        // The owner's card carries no muezzin name: badge, prayer, time, and how
-        // long is left, in words.
-        v.setTextViewText(R.id.card_remaining, Remaining.line(e.at - System.currentTimeMillis()))
+        // The owner's card carries no muezzin name: badge, prayer, time, and a
+        // countdown that ticks in the resting state.
+        //
+        // Chronometer counts from SystemClock.elapsedRealtime, not from the wall
+        // clock, so the base is the prayer's wall-clock instant translated into
+        // that timebase. Handing it epoch milliseconds directly is what made it
+        // print 4991:01:29.
+        val base = ChronometerBase.forInstant(
+            at = e.at,
+            nowWall = System.currentTimeMillis(),
+            nowElapsed = SystemClock.elapsedRealtime(),
+        )
+        v.setChronometer(R.id.card_chrono, base, null, true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            v.setChronometerCountDown(R.id.card_chrono, true)
+        }
 
         val open = PendingIntent.getActivity(
             ctx, 0,
@@ -156,29 +170,6 @@ object PrayerCard {
 
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         nm.notify(ID, n)
-        // The sentence has to stay true while the app is closed, so the next
-        // minute boundary wakes this again. Re-posting is cheap and it never
-        // lets the card sit on a number that has stopped being right.
-        armRefresh(ctx)
-    }
-
-    private const val REFRESH_REQUEST = 1003
-
-    /** Wakes at the next whole minute to rewrite the remaining time. */
-    private fun armRefresh(ctx: Context) {
-        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
-        val now = System.currentTimeMillis()
-        val next = now - (now % 60_000L) + 60_000L
-        val pi = PendingIntent.getBroadcast(
-            ctx, REFRESH_REQUEST,
-            Intent(ctx, PrayerCardReceiver::class.java).setAction(PrayerCardReceiver.ACTION_TICK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        try {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
-        } catch (e: SecurityException) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
-        }
     }
 
     private const val SAFETY_DELAY_MS = 120_000L

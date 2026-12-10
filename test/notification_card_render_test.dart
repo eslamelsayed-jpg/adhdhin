@@ -25,16 +25,79 @@ Future<void> _loadFonts() async {
   }
 }
 
+const _green = Color(0xFF173F29);
+const _gold = Color(0xFFD9B66A);
+const _muted = Color(0xFF8FB39C);
+
+/// The card as `res/layout/notification_card.xml` draws it: same order, same
+/// colours, same sizes, the badge at the end.
+Widget _card({
+  required double width,
+  required String prayer,
+  required String timeLabel,
+  required String countdown,
+  ui.Image? badge,
+}) {
+  return Container(
+    width: width,
+    padding: const EdgeInsets.fromLTRB(10, 11, 14, 11),
+    color: _green,
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('أذِّن',
+                  style: TextStyle(
+                      fontFamily: T.arabic, fontSize: 10, color: _muted)),
+              const SizedBox(height: 1),
+              Text('الصلاة القادمة · $prayer',
+                  style: TextStyle(
+                      fontFamily: T.arabic,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white)),
+              const SizedBox(height: 1),
+              Text(timeLabel,
+                  style: TextStyle(
+                      fontFamily: T.arabic, fontSize: 14, color: _gold)),
+              const SizedBox(height: 4),
+              Text(countdown,
+                  style: TextStyle(
+                      fontFamily: T.arabic,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: _gold)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        Container(
+          width: 64,
+          height: 64,
+          padding: const EdgeInsets.all(2),
+          child: badge == null
+              ? null
+              : ClipOval(child: RawImage(image: badge, fit: BoxFit.cover)),
+        ),
+      ],
+    ),
+  );
+}
+
 /// A design render of the shade card, built from the same measurements as
-/// `android/app/src/main/res/layout/notification_card.xml`, in the two states
-/// the shade draws it: collapsed on the lock screen, and expanded.
+/// `android/app/src/main/res/layout/notification_card.xml`.
 ///
 /// This is NOT a device capture: Android draws the real card from the XML. It
-/// exists so the card can be looked at before a build is spent on it, and so a
-/// change to the remaining-time line can be seen at phone size.
+/// exists so the card can be looked at before a build is spent on it.
 void main() {
-  testWidgets('render of the next-prayer card, collapsed and expanded', (t) async {
-    await _loadFonts();
+  // Loaded once: loading fonts inside a test schedules a system-fonts update,
+  // and a second load leaves a callback running after the tree is disposed.
+  setUpAll(_loadFonts);
+
+  testWidgets('render of the next-prayer card, at rest and expanded', (t) async {
     ui.Image? badge;
     await t.runAsync(() async {
       final bytes = File(
@@ -44,103 +107,8 @@ void main() {
       badge = (await codec.getNextFrame()).image;
     });
     t.view.devicePixelRatio = 3;
-    t.view.physicalSize = const Size(411 * 3, 380 * 3);
+    t.view.physicalSize = const Size(411 * 3, 340 * 3);
     addTearDown(t.view.reset);
-
-    const green = Color(0xFF173F29);
-    const stroke = Color(0xFF3E7A56);
-    const gold = Color(0xFFD9B66A);
-    const muted = Color(0xFF8FB39C);
-
-    Widget card({
-      required String prayer,
-      required String timeLabel,
-      required String remaining,
-      bool expanded = false,
-    }) {
-      return Container(
-        width: 379,
-        padding: const EdgeInsets.fromLTRB(10, 11, 14, 11),
-        decoration: BoxDecoration(
-          color: green,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: stroke, width: 1),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('أذِّن',
-                      style: TextStyle(
-                          fontFamily: T.arabic, fontSize: 10, color: muted)),
-                  const SizedBox(height: 1),
-                  Text('الصلاة القادمة · $prayer',
-                      style: TextStyle(
-                          fontFamily: T.arabic,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white)),
-                  const SizedBox(height: 1),
-                  Text(timeLabel,
-                      style: TextStyle(
-                          fontFamily: T.arabic, fontSize: 14, color: gold)),
-                  const SizedBox(height: 4),
-                  Text(remaining,
-                      style: TextStyle(
-                          fontFamily: T.arabic,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: gold)),
-                  if (expanded) ...[
-                    const SizedBox(height: 6),
-                    Text('اضغط لفتح أذِّن',
-                        style: TextStyle(
-                            fontFamily: T.arabic,
-                            fontSize: 11,
-                            color: muted)),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            Container(
-              width: 64,
-              height: 64,
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: gold.withValues(alpha: 0.7), width: 1),
-              ),
-              child: ClipOval(child: RawImage(image: badge, fit: BoxFit.cover)),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // The shade's own surface, so the card is seen against what it sits on.
-    Widget shade(String label, Widget child) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6, right: 4),
-                child: Text(label,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                        fontFamily: T.arabic,
-                        fontSize: 11,
-                        color: const Color(0xFF6B6B6B))),
-              ),
-              child,
-            ],
-          ),
-        );
 
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -151,21 +119,26 @@ void main() {
           body: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              shade(
-                'مطوي · شاشة القفل',
-                card(
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: _card(
+                  width: 379,
                   prayer: 'العصر',
                   timeLabel: '2:35 م',
-                  remaining: 'بعد ٤٧ دقيقة',
+                  // The countdown as the system Chronometer draws it in an
+                  // Arabic locale: Arabic-Indic digits, h:mm:ss.
+                  countdown: '١:٢٢:١٣',
+                  badge: badge,
                 ),
               ),
-              shade(
-                'موسّع',
-                card(
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: _card(
+                  width: 379,
                   prayer: 'العصر',
                   timeLabel: '2:35 م',
-                  remaining: 'بعد ٤٧ دقيقة',
-                  expanded: true,
+                  countdown: '٠:٤٧:١٢',
+                  badge: badge,
                 ),
               ),
             ],
@@ -181,5 +154,35 @@ void main() {
         matchesGoldenFile('proof/notification-card.png'),
       );
     }
+  });
+
+  testWidgets('the card does not clip at a narrow phone width', (t) async {
+    t.view.devicePixelRatio = 3;
+    // 320dp is the narrowest phone width in use; a line that overflows here
+    // would be cut on his screen, and the card has to be readable at rest.
+    t.view.physicalSize = const Size(320 * 3, 240 * 3);
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          backgroundColor: const Color(0xFFEDE8E0),
+          body: Padding(
+            padding: const EdgeInsets.all(12),
+            child: _card(
+              width: 296,
+              prayer: 'العصر',
+              timeLabel: '2:35 م',
+              countdown: '١:٢٢:١٣',
+            ),
+          ),
+        ),
+      ),
+    ));
+    await t.pumpAndSettle();
+    // A RenderFlex overflow throws and fails the test: reaching this line is
+    // the check.
+    expect(t.takeException(), isNull);
   });
 }
