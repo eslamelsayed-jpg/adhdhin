@@ -413,6 +413,7 @@ class PrayerAlarms {
           );
         }
 
+        await clearFailure(prefs);
         await _schedulePrayerMoments(
           day: d == 0
               ? day
@@ -427,9 +428,29 @@ class PrayerAlarms {
           idShift: shift,
         );
       }
-    } catch (_) {
-      // No notification platform (tests, desktop): the screen still works.
+    } catch (e) {
+      // A missing notification platform (tests, desktop) must not take the
+      // screen down - but a failure to arm the adhan must never be invisible
+      // again: that is how a missed Asr reached the owner with no trace. The
+      // reason is kept where the settings screen can show it.
+      await prefs.setString(lastErrorKey, e.toString());
+      await prefs.setInt(lastErrorAtKey, DateTime.now().millisecondsSinceEpoch);
     }
+  }
+
+  /// Where the last failure to arm the alarms is kept, and when it happened.
+  static const String lastErrorKey = 'alarms.lastError';
+  static const String lastErrorAtKey = 'alarms.lastErrorAt';
+
+  /// True when the last attempt to arm the alarms failed: the adhan will not
+  /// sound, and the settings screen has to say so.
+  static bool failedToArm(SharedPreferences prefs) =>
+      (prefs.getString(lastErrorKey) ?? '').isNotEmpty;
+
+  /// Clears the record after a successful arming.
+  static Future<void> clearFailure(SharedPreferences prefs) async {
+    await prefs.remove(lastErrorKey);
+    await prefs.remove(lastErrorAtKey);
   }
 
   /// The adhan and the rollover, both placed at the prayer's own minute.
