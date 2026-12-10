@@ -16,6 +16,7 @@ Future<void> _fonts() async {
   for (final e in <String, List<String>>{
     'PlexArabic': <String>['assets/fonts/IBMPlexSansArabic-Regular.ttf'],
     'Amiri': <String>['assets/fonts/Amiri-Regular.ttf'],
+    'Nastaliq': <String>['assets/fonts/NotoNastaliqUrdu.ttf'],
     'Scheherazade': <String>['assets/fonts/ScheherazadeNew-Regular.ttf'],
     'NotoNaskh': <String>['assets/fonts/NotoNaskhArabic-Regular.ttf'],
     'Uthmanic': <String>['assets/fonts/UthmanicHafs1Ver09.otf'],
@@ -31,7 +32,7 @@ Future<void> _fonts() async {
 
 /// The live line: gold, with light behind it and a soft dark lift underneath,
 /// so it sits in the screen rather than on it. No outline, no emboss.
-Widget _liveLine(String text, {String family = 'Amiri', double size = 40}) {
+Widget _liveLine(String text, {String family = 'Nastaliq', double size = 34}) {
   return Text(
     text,
     textAlign: TextAlign.center,
@@ -164,16 +165,17 @@ void main() {
                   // Which adhan this is. Reserved space, so a longer prayer
                   // name does not move anything else.
                   SizedBox(
-                    height: 26,
+                    height: 32,
                     child: Center(
                       child: Text('أذان العصر الآن',
                           style: TextStyle(
                               fontFamily: T.arabic,
-                              fontSize: 16,
-                              color: T.goldDim)),
+                              fontSize: 21,
+                              fontWeight: FontWeight.w600,
+                              color: T.gold.withValues(alpha: 0.85))),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 18),
                   SizedBox(
                     height: 170,
                     child: Center(
