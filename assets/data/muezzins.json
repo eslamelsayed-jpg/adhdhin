@@ -380,6 +380,18 @@
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
    }
+  },
+  {
+   "id": "fajr-makkah-hd",
+   "nameAr": "الحرم المكي — أذان الفجر",
+   "url": "https://archive.org/download/AdhanAlharamAlmakki/adhanalfajr22101435.mp3",
+   "bytes": 3866958,
+   "fajr": true,
+   "source": {
+    "site": "archive.org",
+    "page": "https://archive.org/details/AdhanAlharamAlmakki",
+    "note": "أذان الفجر من الحرم المكي، 128 kbps، 44.1 kHz، 4:01"
+   }
   }
  ]
 }
