@@ -43,6 +43,11 @@ android {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // The card is built with NotificationCompat and the small icon with a
+    // vector drawable, both from androidx.core. A plugin's transitive
+    // dependencies are not on this module's compile classpath, so it is named
+    // here rather than borrowed from flutter_local_notifications.
+    implementation("androidx.core:core:1.13.1")
     // The rollover rule is a plain Kotlin object so it can be tested on the JVM,
     // without a device, at the exact boundary the owner is afraid of.
     testImplementation("junit:junit:4.13.2")
