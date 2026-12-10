@@ -120,7 +120,7 @@ void main() {
     ui.Image? mark;
     await t.runAsync(() async {
       final b = File(
-        'android/app/src/main/res/drawable-xxxhdpi/ic_large_badge.png',
+        'test/proof/badge-lifted.png',
       ).readAsBytesSync();
       final codec = await ui.instantiateImageCodec(b);
       mark = (await codec.getNextFrame()).image;
@@ -142,10 +142,25 @@ void main() {
             SafeArea(
               child: Column(
                 children: [
-                  const SizedBox(height: 40),
-                  SizedBox(
-                    width: 150,
-                    height: 150,
+                  const SizedBox(height: 28),
+                  Container(
+                    width: 164,
+                    height: 164,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: T.gold.withValues(alpha: 0.30),
+                        width: 0.8,
+                      ),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: T.gold.withValues(alpha: 0.16),
+                          blurRadius: 54,
+                          spreadRadius: 0,
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.all(8),
                     child: mark == null
                         ? null
                         : RawImage(image: mark, fit: BoxFit.contain),
@@ -157,11 +172,7 @@ void main() {
                           fontSize: 13,
                           letterSpacing: 6,
                           color: T.gold)),
-                  const SizedBox(height: 12),
-                  Text('أوقات الصلاة والأذان',
-                      style: TextStyle(
-                          fontFamily: T.arabic, fontSize: 15, color: T.goldDim)),
-                  const Spacer(),
+                  const Spacer(flex: 2),
                   // Which adhan this is. Reserved space, so a longer prayer
                   // name does not move anything else.
                   SizedBox(
@@ -185,9 +196,9 @@ void main() {
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  const Spacer(flex: 3),
                   Container(width: 46, height: 1, color: T.dividerShort),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 18),
                   Text(
                     'إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا',
                     textAlign: TextAlign.center,
@@ -197,7 +208,7 @@ void main() {
                         height: 1.9,
                         color: T.gold),
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 30),
                 ],
               ),
             ),
