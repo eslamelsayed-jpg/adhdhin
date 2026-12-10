@@ -30,7 +30,16 @@ import org.json.JSONArray
 object PrayerCard {
     const val ID = 1001
 
-    private const val CHANNEL = "next_prayer_card_v1"
+    /**
+     * A new channel id on purpose. Android never changes a channel's importance
+     * once it exists on the phone, and the first card channel was created at
+     * IMPORTANCE_LOW - which the shade draws as a minimised, one-line silent
+     * entry. The card he compares it with is the Islam app's, and that one is
+     * the standard template on a high-importance channel, silent, ongoing. This
+     * is the same shape, so the two cards look alike on the same phone.
+     */
+    private const val CHANNEL = "next_prayer_card_v2"
+    private const val OLD_CHANNEL = "next_prayer_card_v1"
     private const val PREFS = "adhdhin_card"
     private const val KEY_QUEUE = "queue"
 
@@ -38,10 +47,17 @@ object PrayerCard {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL) != null) return
-        val ch = NotificationChannel(CHANNEL, "الصلاة القادمة", NotificationManager.IMPORTANCE_LOW)
+        val ch = NotificationChannel(
+            CHANNEL,
+            "الصلاة القادمة",
+            NotificationManager.IMPORTANCE_HIGH,
+        )
         ch.description = "شريط دائم يعرض الصلاة القادمة والوقت المتبقي لها."
         ch.setShowBadge(false)
         ch.enableVibration(false)
+        ch.enableLights(false)
+        // The card is information, not an alert: no sound, and the notification
+        // itself is posted silent, so it is never heard on every update.
         ch.setSound(null, null)
         nm.createNotificationChannel(ch)
     }
@@ -137,6 +153,12 @@ object PrayerCard {
      */
     private fun post(ctx: Context, e: PrayerQueue.Entry, calling: Boolean = false) {
         ensureChannel(ctx)
+        // A card left behind on the old low-importance channel would sit under
+        // the new one, which is the second bar he would see.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ctx.getSystemService(NotificationManager::class.java)
+                ?.deleteNotificationChannel(OLD_CHANNEL)
+        }
         val base = ChronometerBase.forInstant(
             at = e.at,
             nowWall = System.currentTimeMillis(),

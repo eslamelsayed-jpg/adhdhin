@@ -3,6 +3,8 @@ package app.islam.adhdhin
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationManager
+import android.media.Ringtone
+import android.media.RingtoneManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -126,6 +128,21 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                 }
+        // The pre-adhan alert's own sound, played on request so the settings
+        // screen can let the owner hear it before he trusts it. It is the
+        // phone's notification tone, because that is what the alert is.
+        MethodChannel(engine.dartExecutor.binaryMessenger, "app.islam.adhdhin/alert")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "play" -> result.success(playAlertSound())
+                    "stop" -> {
+                        alertRingtone?.stop()
+                        alertRingtone = null
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         // What the adhan needs from the system, and asking for the one part of
         // it Android will not grant silently.
         MethodChannel(engine.dartExecutor.binaryMessenger, "app.islam.adhdhin/perm")
@@ -143,6 +160,22 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private var alertRingtone: Ringtone? = null
+
+    /** The notification tone, which is what the pre-adhan alert sounds. */
+    private fun playAlertSound(): Boolean {
+        return try {
+            alertRingtone?.stop()
+            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                ?: return false
+            alertRingtone = RingtoneManager.getRingtone(this, uri) ?: return false
+            alertRingtone?.play()
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     /** What is granted right now, so the app can say plainly what will not work. */

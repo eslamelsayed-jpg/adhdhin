@@ -7,6 +7,7 @@ import '../../core/countdown.dart';
 import '../../core/tokens.dart';
 import '../../data/adhan_player.dart';
 import '../../data/after_adhan.dart';
+import '../../data/previews.dart';
 import '../../data/adhan_settings.dart';
 import '../../data/muezzins.dart';
 import '../../data/prayer_alarms.dart';
@@ -92,6 +93,15 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
         ),
       );
     }
+  }
+
+  /// Each sound on this screen can be heard before it is trusted. One at a
+  /// time: starting a preview stops whatever was playing.
+  Future<void> _previewSound(Future<bool> Function() play, String failure) async {
+    await Previews.stop();
+    final ok = await play();
+    if (!mounted) return;
+    setState(() => _note = ok ? null : failure);
   }
 
   Future<void> _setVolume(double v) async {
@@ -361,6 +371,10 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                       value: _pre,
                       choices: const [5, 10, 15, 20, 30],
                       onChanged: (r) => _saveReminder('pre', r),
+                      onPreview: () => _previewSound(
+                        Previews.alert,
+                        'تعذّر تشغيل نغمة التنبيه.',
+                      ),
                     ),
                     const SizedBox(height: 10),
                     _DuaCard(
@@ -368,6 +382,10 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                       gapSeconds: _duaGap,
                       onChanged: _setDuaOn,
                       onGap: _setDuaGap,
+                      onPreview: () => _previewSound(
+                        Previews.dua,
+                        'تعذّر تشغيل صوت الدعاء.',
+                      ),
                     ),
                     const SizedBox(height: 10),
                     _IqamaCard(
@@ -377,6 +395,10 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                       minutes: _iqamaMinutes,
                       onChanged: _setIqamaOn,
                       onMinutes: _setIqamaMinutes,
+                      onPreview: () => _previewSound(
+                        Previews.iqama,
+                        'تعذّر تشغيل صوت الإقامة.',
+                      ),
                     ),
                     const SizedBox(height: 20),
                     Hairline(color: T.dividerFull),
@@ -413,6 +435,7 @@ class _ReminderCard extends StatelessWidget {
     required this.value,
     required this.choices,
     required this.onChanged,
+    required this.onPreview,
   });
 
   final String title;
@@ -420,6 +443,9 @@ class _ReminderCard extends StatelessWidget {
   final Reminder value;
   final List<int> choices;
   final ValueChanged<Reminder> onChanged;
+
+  /// Hear it before trusting it: the alert's own tone, played on request.
+  final VoidCallback onPreview;
 
   @override
   Widget build(BuildContext context) {
@@ -465,6 +491,7 @@ class _ReminderCard extends StatelessWidget {
                 ),
               ],
             ),
+            _PreviewRow(label: 'اسمع التنبيه', onPressed: onPreview),
             if (value.on)
               Wrap(
                 spacing: 8,
@@ -503,12 +530,16 @@ class _DuaCard extends StatelessWidget {
     required this.gapSeconds,
     required this.onChanged,
     required this.onGap,
+    required this.onPreview,
   });
 
   final bool on;
   final int gapSeconds;
   final ValueChanged<bool> onChanged;
   final ValueChanged<int> onGap;
+
+  /// The du'a itself, in the Sheikh's voice, before he waits for one to arrive.
+  final VoidCallback onPreview;
 
   @override
   Widget build(BuildContext context) {
@@ -553,6 +584,7 @@ class _DuaCard extends StatelessWidget {
                 ),
               ],
             ),
+            _PreviewRow(label: 'اسمع الدعاء', onPressed: onPreview),
             if (on) ...[
               Text(
                 'يبدأ بعد انتهاء الأذان بـ',
@@ -601,6 +633,7 @@ class _IqamaCard extends StatefulWidget {
     required this.minutes,
     required this.onChanged,
     required this.onMinutes,
+    required this.onPreview,
   });
 
   final String prayerAr;
@@ -609,6 +642,9 @@ class _IqamaCard extends StatefulWidget {
   final int minutes;
   final ValueChanged<bool> onChanged;
   final ValueChanged<int> onMinutes;
+
+  /// The iqama call itself, in the voice the build carries for it.
+  final VoidCallback onPreview;
 
   @override
   State<_IqamaCard> createState() => _IqamaCardState();
@@ -691,8 +727,12 @@ class _IqamaCardState extends State<_IqamaCard> {
                 ),
               ],
             ),
+            // The time and the countdown are shown whether the iqama is on or
+            // off: they are what this prayer's iqama would be, and he should not
+            // have to switch it on to find out.
+            _IqamaResult(prayerAr: prayerAr, iqamaAt: _iqamaAt, enabled: on),
+            _PreviewRow(label: 'اسمع الإقامة', onPressed: widget.onPreview),
             if (on) ...[
-              _IqamaResult(prayerAr: prayerAr, iqamaAt: _iqamaAt),
               Text(
                 'إقامة $prayerAr بعد الأذان بـ',
                 style: TextStyle(
@@ -738,10 +778,18 @@ class _IqamaCardState extends State<_IqamaCard> {
 /// the card can never show two different iqamas. When there is nothing to count
 /// to, it says so instead of showing a zero or yesterday's time.
 class _IqamaResult extends StatelessWidget {
-  const _IqamaResult({required this.prayerAr, required this.iqamaAt});
+  const _IqamaResult({
+    required this.prayerAr,
+    required this.iqamaAt,
+    this.enabled = true,
+  });
 
   final String prayerAr;
   final DateTime? iqamaAt;
+
+  /// Off draws the same time and countdown muted: it is information about this
+  /// prayer, not a claim that the iqama will sound.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -780,22 +828,66 @@ class _IqamaResult extends StatelessWidget {
               fontFamily: T.arabic,
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: T.gold,
+              color: enabled ? T.gold : T.textMuted,
             ),
           ),
-          const Spacer(),
-          Text(
-            passed
-                ? 'انقضت إقامة $prayerAr اليوم'
-                : 'بعد ${Countdown.remaining(at)}',
-            style: TextStyle(
-              fontFamily: T.arabic,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: passed ? T.textMuted : T.gold,
+          const SizedBox(width: 8),
+          // The remaining time can be long ("بعد ٣ ساعات و ١٢ دقيقة"), so it
+          // takes the space that is left and shortens rather than pushing the
+          // row past the card. With the iqama off there is nothing to count
+          // down to, so the time stands alone rather than claiming it passed.
+          if (enabled)
+            Expanded(
+            child: Text(
+              passed
+                  ? 'انقضت إقامة $prayerAr اليوم'
+                  : 'بعد ${Countdown.remaining(at)}',
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: T.arabic,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: passed ? T.textMuted : T.gold,
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One preview, drawn the same way on every card: a play mark and what will be
+/// heard. Small enough to sit under a switch without turning the card into a
+/// button bar.
+class _PreviewRow extends StatelessWidget {
+  const _PreviewRow({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: TextButton.icon(
+          onPressed: onPressed,
+          icon: const Icon(Icons.play_arrow, size: 17),
+          label: Text(
+            label,
+            style: TextStyle(fontFamily: T.arabic, fontSize: 12.5),
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: T.gold,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            minimumSize: const Size(0, 34),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+        ),
       ),
     );
   }

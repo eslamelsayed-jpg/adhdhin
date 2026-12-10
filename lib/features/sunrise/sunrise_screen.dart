@@ -128,41 +128,6 @@ class _SunriseScreenState extends State<SunriseScreen> {
                   const SizedBox(width: 48),
                 ],
               ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                decoration: BoxDecoration(
-                  color: T.surface,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: T.dividerFull, width: 0.7),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'الشروق ليس صلاة، ولا أذان له ولا إقامة.',
-                      style: TextStyle(
-                        fontFamily: T.arabic,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: T.gold,
-                        height: 1.6,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'لذلك لا يوجد مؤذن هنا. اختَر صوتًا طبيعيًا ينبّهك عند '
-                      'الشروق: عصافير أو جوقة فجر.',
-                      style: TextStyle(
-                        fontFamily: T.arabic,
-                        fontSize: 11.5,
-                        height: 1.7,
-                        color: T.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               const SizedBox(height: 14),
               Text(
                 'صوت الشروق',

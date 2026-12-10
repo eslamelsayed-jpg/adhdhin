@@ -150,6 +150,12 @@ Future<void> _tour(WidgetTester t) async {
     await t.pump();
     await t.pump(const Duration(milliseconds: 900));
     await _shot(t, '07-fajr-settings');
+    // Scrolled to the bottom: the iqama's time, its countdown and its own
+    // preview live below the fold, and that is the half he was looking at.
+    await t.drag(find.byType(SingleChildScrollView).first, const Offset(0, -700));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    await _shot(t, '07b-fajr-settings-bottom');
 
     await t.pumpWidget(const SizedBox.shrink());
     await t.pump();

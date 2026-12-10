@@ -213,15 +213,39 @@ void main() {
     expect(T.palette.brightness, Brightness.light);
   });
 
-  // Sunrise must not offer an adhan at all. It opens its own screen with a
-  // natural sound and says in words that there is no muezzin here.
+  // His standing rule for the screen: every sound gets a preview and an off.
+  // It was said for the alert, then for the iqama, and neither was there.
+  testWidgets('every sound on the prayer screen can be heard first', (t) async {
+    await boot(t);
+    await t.tap(find.byKey(const Key('prayer-الفجر')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('اسمع الأذان'), findsOneWidget);
+    expect(find.text('اسمع الإقامة'), findsOneWidget,
+        reason: 'the iqama had no preview while every other sound did');
+    expect(find.text('اسمع التنبيه'), findsOneWidget,
+        reason: 'the pre-adhan alert had a switch and nothing to hear');
+    expect(find.text('اسمع الدعاء'), findsOneWidget,
+        reason: 'the du\'a had a switch and timing chips and nothing to hear');
+
+    // The iqama's time and countdown are on the card even with its switch off:
+    // that is what he asked for, and it was hidden behind the switch.
+    expect(find.text('وقت الإقامة'), findsOneWidget);
+  });
+
+  // Sunrise must not offer an adhan at all. It opens its own screen, and it
+  // starts with the sound: the owner asked for the explanatory block to be
+  // deleted, not reworded.
   testWidgets('the sunrise row opens sunrise sounds, not an adhan', (t) async {
     await boot(t);
     await t.tap(find.byKey(const Key('prayer-الشروق')));
     await t.pump();
     await t.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('الشروق ليس صلاة، ولا أذان له ولا إقامة.'), findsOneWidget);
+    expect(find.textContaining('ليس صلاة'), findsNothing,
+        reason: 'he asked for that sentence to be gone, not reworded');
+    expect(find.text('صوت الشروق'), findsOneWidget);
     expect(find.text('اسمع الأذان'), findsNothing);
     expect(find.text('تغيير المؤذن'), findsNothing);
     expect(find.text('عصافير الفجر'), findsOneWidget);

@@ -52,6 +52,20 @@ void main() {
     expect(card.contains('setUsesChronometer(true)'), isTrue);
   });
 
+  test('the card sits where the Islam app\'s card sits', () {
+    // The reference is the owner's other app: the standard template, on a
+    // high-importance channel, posted silent and ongoing. A low-importance
+    // channel draws as a minimised one-line entry, which is the small card he
+    // keeps rejecting.
+    expect(card.contains('NotificationManager.IMPORTANCE_HIGH'), isTrue);
+    expect(card.contains('next_prayer_card_v2'), isTrue,
+        reason: 'a channel\'s importance cannot be changed after it exists');
+    expect(card.contains('deleteNotificationChannel(OLD_CHANNEL)'), isTrue,
+        reason: 'the old low-importance card would stay as a second bar');
+    expect(card.contains('.setSilent(true)'), isTrue,
+        reason: 'high importance must not mean it makes a sound on every update');
+  });
+
   test('the card comes back after a restart, a clock change and a new timezone', () {
     expect(manifest.contains('RECEIVE_BOOT_COMPLETED'), isTrue);
     expect(manifest.contains('.PrayerCardReceiver'), isTrue);

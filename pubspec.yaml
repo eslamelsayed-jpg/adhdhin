@@ -1,7 +1,7 @@
 name: adhdhin
 description: "Adhdhin — prayer times and adhan for every country."
 publish_to: 'none'
-version: 1.0.20+20
+version: 1.0.21+21
 
 environment:
   sdk: ^3.14.2
