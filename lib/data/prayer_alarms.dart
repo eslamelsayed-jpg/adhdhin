@@ -9,6 +9,7 @@ import 'adhan_settings.dart';
 import 'after_adhan.dart';
 import 'muezzins.dart';
 import 'notification_look.dart';
+import 'places.dart';
 import 'prayer_card.dart';
 import 'prayer_engine.dart';
 
@@ -296,11 +297,20 @@ class PrayerAlarms {
 
   /// Replaces every reminder with the plan for [day]. Failures are swallowed:
   /// a missing notification platform must not take the screen down.
+  /// How many days ahead the plan is armed for.
+  ///
+  /// A prayer app that only arms today's alarms is silent the moment the phone
+  /// restarts, the app is updated, or a day passes without the app being
+  /// opened - and every one of those is normal use. A week of alarms survives
+  /// all three, and the app re-arms the week whenever it is opened.
+  static const int horizonDays = 7;
+
   Future<void> schedule({
     required PrayerDay day,
     required SharedPreferences prefs,
     required String tzName,
     DateTime? nextFajr,
+    Place? place,
   }) async {
     try {
       await _init();
@@ -316,6 +326,31 @@ class PrayerAlarms {
       );
       final location = tz.getLocation(tzName);
       final now = DateTime.now();
+      // Today's plan, then the rest of the horizon. The ids of the later days
+      // sit in their own thousands so a day can be cleared without touching
+      // another, and the same pure planFor decides every one of them.
+      final days = <List<AlarmPlan>>[plans];
+      if (place != null) {
+        for (var d = 1; d < horizonDays; d++) {
+          final next = PrayerEngine.forPlace(
+            place,
+            onDate: day.day.add(Duration(days: d)),
+          );
+          days.add(
+            planFor(
+              entries: next.entries,
+              preAdhan: settingsFrom(prefs, 'pre'),
+              iqama: settingsFrom(prefs, 'iqa'),
+              iqamaVoiceId: AfterAdhan.iqamaVoiceId(prefs),
+              iqamaEnabled: AfterAdhan.iqamaOn(prefs),
+              sunriseOn: prefs.getBool('sunrise.on') ?? false,
+              sunriseOffsetMinutes: prefs.getInt('sunrise.offset') ?? 0,
+              sunriseSoundId:
+                  prefs.getString('sunrise.sound') ?? 'sunrise-birds',
+            ),
+          );
+        }
+      }
 
       // Clear the slots this feature owns, then place the new ones.
       for (var i = 0; i < day.entries.length; i++) {
@@ -323,58 +358,75 @@ class PrayerAlarms {
         await _plugin.cancel(id: _base + i * 10 + 1);
         await _plugin.cancel(id: _base + i * 10 + 2);
       }
-      for (final p in plans) {
-        if (!p.at.isAfter(now)) continue;
-        // The iqama alert exists to sound the iqama. With no recording in the
-        // package it would arrive silent, so it is not placed at all rather
-        // than posted as an empty card.
-        if (p.kind == AlarmKind.iqama &&
-            !await _hasAudio('iqama-${p.voiceId ?? 'iqama-makkah'}')) {
-          continue;
+      for (var d = 0; d < days.length; d++) {
+        for (var i = 0; i < day.entries.length; i++) {
+          final shift = d * 1000;
+          await _plugin.cancel(id: _base + shift + i * 10);
+          await _plugin.cancel(id: _base + shift + i * 10 + 1);
+          await _plugin.cancel(id: _base + shift + i * 10 + 2);
         }
-        await _plugin.zonedSchedule(
-          id: p.id,
-          title: p.title,
-          body: p.body,
-          scheduledDate: tz.TZDateTime.from(p.at, location),
-          notificationDetails: p.kind == AlarmKind.sunrise
-              ? NotificationDetails(
-                  android: NotificationLook.sunrise(
-                    soundId: p.voiceId ?? 'sunrise-birds',
-                    label: 'الشروق',
-                  ),
-                )
-              : p.kind == AlarmKind.iqama
-              ? NotificationDetails(
-                  android: NotificationLook.iqama(
-                    prayerAr: p.title.replaceAll('الإقامة · ', ''),
-                    voiceId: p.voiceId ?? 'iqama-makkah',
-                    withSound: await _hasAudio(
-                      'iqama-${p.voiceId ?? 'iqama-makkah'}',
+      }
+      for (var d = 0; d < days.length; d++) {
+        final shift = d * 1000;
+        for (final p in days[d]) {
+          if (!p.at.isAfter(now)) continue;
+          // The iqama alert exists to sound the iqama. With no recording in the
+          // package it would arrive silent, so it is not placed at all rather
+          // than posted as an empty card.
+          if (p.kind == AlarmKind.iqama &&
+              !await _hasAudio('iqama-${p.voiceId ?? 'iqama-makkah'}')) {
+            continue;
+          }
+          await _plugin.zonedSchedule(
+            id: p.id + shift,
+            title: p.title,
+            body: p.body,
+            scheduledDate: tz.TZDateTime.from(p.at, location),
+            notificationDetails: p.kind == AlarmKind.sunrise
+                ? NotificationDetails(
+                    android: NotificationLook.sunrise(
+                      soundId: p.voiceId ?? 'sunrise-birds',
+                      label: 'الشروق',
+                    ),
+                  )
+                : p.kind == AlarmKind.iqama
+                ? NotificationDetails(
+                    android: NotificationLook.iqama(
+                      prayerAr: p.title.replaceAll('الإقامة · ', ''),
+                      voiceId: p.voiceId ?? 'iqama-makkah',
+                      withSound: await _hasAudio(
+                        'iqama-${p.voiceId ?? 'iqama-makkah'}',
+                      ),
+                    ),
+                  )
+                : const NotificationDetails(
+                    android: AndroidNotificationDetails(
+                      _reminderChannelId,
+                      'تذكير الصلاة',
+                      channelDescription: 'تنبيه قبل الأذان وتنبيه الإقامة.',
+                      importance: Importance.high,
+                      priority: Priority.high,
+                      category: AndroidNotificationCategory.reminder,
                     ),
                   ),
-                )
-              : const NotificationDetails(
-                  android: AndroidNotificationDetails(
-                    _reminderChannelId,
-                    'تذكير الصلاة',
-                    channelDescription: 'تنبيه قبل الأذان وتنبيه الإقامة.',
-                    importance: Importance.high,
-                    priority: Priority.high,
-                    category: AndroidNotificationCategory.reminder,
-                  ),
+            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          );
+        }
+
+        await _schedulePrayerMoments(
+          day: d == 0
+              ? day
+              : PrayerEngine.forPlace(
+                  place!,
+                  onDate: day.day.add(Duration(days: d)),
                 ),
-          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          prefs: prefs,
+          location: location,
+          now: now,
+          nextFajr: d == 0 ? nextFajr : null,
+          idShift: shift,
         );
       }
-
-      await _schedulePrayerMoments(
-        day: day,
-        prefs: prefs,
-        location: location,
-        now: now,
-        nextFajr: nextFajr,
-      );
     } catch (_) {
       // No notification platform (tests, desktop): the screen still works.
     }
@@ -387,6 +439,7 @@ class PrayerAlarms {
     required tz.Location location,
     required DateTime now,
     DateTime? nextFajr,
+    int idShift = 0,
   }) async {
     final tomorrow =
         nextFajr ?? day.entries.first.at.add(const Duration(days: 1));
@@ -408,13 +461,13 @@ class PrayerAlarms {
     final duaAudio = await _hasAudio('dua-sharawi');
     for (var i = 0; i < moments.length; i++) {
       final m = moments[i];
-      await _plugin.cancel(id: m.id);
-      await _plugin.cancel(id: _base + 700 + i);
+      await _plugin.cancel(id: m.id + idShift);
+      await _plugin.cancel(id: _base + 700 + i + idShift);
       if (!m.at.isAfter(now)) continue;
       final when = tz.TZDateTime.from(m.at, location);
       if (m.adhan) {
         await _plugin.zonedSchedule(
-          id: m.id,
+          id: m.id + idShift,
           title: 'أذان ${m.prayer}',
           body: 'حان وقت ${m.prayer}.',
           scheduledDate: when,
