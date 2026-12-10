@@ -26,7 +26,9 @@ class RawAudio {
   /// were repaired here stay mp3 at their original quality; every voice that
   /// is re-encoded for size is Opus in an Ogg container.
   static String extensionFor(String name) {
-    if (name == 'dua' || name.startsWith('iqama_')) return 'mp3';
+    if (name == 'dua' || name.startsWith('iqama_') || name.startsWith('qiyam_')) {
+      return 'mp3';
+    }
     return 'ogg';
   }
 
@@ -38,6 +40,9 @@ class RawAudio {
       return 'iqama_${voiceId.substring('iqama-'.length).replaceAll('-', '_')}';
     }
     if (voiceId.startsWith('iqama_')) return voiceId;
+    if (voiceId.startsWith('qiyam-')) {
+      return 'qiyam_${voiceId.substring('qiyam-'.length).replaceAll('-', '_')}';
+    }
     if (voiceId.startsWith('sunrise-')) {
       return 'sunrise_${voiceId.substring('sunrise-'.length).replaceAll('-', '_')}';
     }

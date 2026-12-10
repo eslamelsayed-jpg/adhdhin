@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/tokens.dart';
 import '../../data/qiyam_reminder.dart';
+import '../../data/raw_audio.dart';
 import '../../widgets/primitives.dart';
 
 /// قيام الليل: the ayah that urges it, recited, and a reminder at a time the
@@ -52,12 +51,13 @@ class _QiyamScreenState extends State<QiyamScreen> {
   Future<void> _play() async {
     setState(() => _note = null);
     try {
-      final file = File(QiyamReminder.assetPath);
-      if (await file.exists()) {
-        await _player.setFilePath(file.path);
-      } else {
-        await _player.setAsset(QiyamReminder.assetPath);
+      final path = await RawAudio.pathFor(QiyamReminder.rawName);
+      if (path == null) {
+        if (!mounted) return;
+        setState(() => _note = 'تعذّر تشغيل التلاوة على هذا الجهاز.');
+        return;
       }
+      await _player.setFilePath(path);
       setState(() => _playing = true);
       await _player.play();
       if (mounted) setState(() => _playing = false);

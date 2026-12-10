@@ -14,8 +14,10 @@ class QiyamReminder {
   static const String keyMinute = 'qiyam.minute';
 
   /// The ayah, recited by المنشاوي, fetched at build time by
-  /// tool/fetch_voices.dart.
-  static const String assetPath = 'assets/audio/qiyam-25-64.mp3';
+  /// tool/fetch_voices.dart and placed in res/raw by tool/measure_audio.py.
+  /// The app plays it from there, like every other recording: the package
+  /// carries one copy of each file, not two.
+  static const String rawName = 'qiyam_25_64';
 
   static const int _id = 3001;
   static const String _channelId = 'qiyam';

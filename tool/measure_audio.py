@@ -113,18 +113,16 @@ def main():
         src_secs, channels = probe(src)
         src_bytes = os.path.getsize(src)
 
-        if voice_id.startswith('qiyam-'):
-            # Stays a Flutter asset: no notification ever sounds it.
-            if src_secs:
-                durations[voice_id] = src_secs
-            continue
-
         if voice_id == 'dua-sharawi':
             out_name, keep = 'dua.mp3', True
         elif voice_id.startswith('iqama-'):
             out_name, keep = voice_id.replace('-', '_') + '.mp3', True
         elif voice_id.startswith('sunrise-'):
             out_name, keep = voice_id.replace('-', '_') + '.ogg', False
+        elif voice_id.startswith('qiyam-'):
+            # Small already, and the one recording with no notification behind
+            # it: copied as it is, so it needs no re-encode.
+            out_name, keep = voice_id.replace('-', '_') + '.mp3', True
         else:
             out_name, keep = 'adhan_' + voice_id.replace('-', '_') + '.ogg', False
 

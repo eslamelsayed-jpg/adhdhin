@@ -7,4 +7,4 @@
   and Android plays silence. Keep them by name.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/adhan,@raw/adhan_*,@raw/dua,@raw/iqama_*,@raw/sunrise_*,@drawable/ic_notification,@drawable/ic_stat_adhan,@drawable/ic_large_badge" />
+    tools:keep="@raw/adhan,@raw/adhan_*,@raw/dua,@raw/iqama_*,@raw/sunrise_*,@raw/qiyam_*,@drawable/ic_notification,@drawable/ic_stat_adhan,@drawable/ic_large_badge" />
