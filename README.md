@@ -33,3 +33,14 @@ Package id `app.islam.adhdhin`. Direct APK distribution, no store listing.
 
 Third-party audio is deliberately not in this repository; the shipping build pulls the verified
 recordings from a private repository at build time.
+
+## Audio in this repository
+
+The app's audio is fetched at build time and never committed, with six
+exceptions that live in `assets/audio/` and are explained in
+`assets/audio/PROVENANCE.md`.
+
+The rule is one line: a recording that can be fetched as published is fetched;
+a file that only exists because it was cut, repaired or re-encoded here is
+committed, with the note that says where it came from. Today that is the
+الشعراوي du'a after the adhan and the five iqama calls.
