@@ -36,6 +36,9 @@ jobs:
         run: |
           mkdir -p android/app/src/main/res/drawable
           cp assets/branding/app_icon_square.png android/app/src/main/res/drawable/ic_notification.png
+      # ffprobe is not on the runner image; the measurement below needs it.
+      - name: Install ffmpeg for the audio measurement
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       # Measures every bundled file and copies the ones a notification has to
       # sound into res/raw, under the names the app asks for.
       - name: Measure the audio and place what Android can play

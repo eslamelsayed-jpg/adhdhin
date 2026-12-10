@@ -39,6 +39,10 @@ def seconds(path):
 
 
 def main():
+    if shutil.which('ffprobe') is None:
+        print('ffprobe is not installed: the measurement cannot run, and a '
+              'build without it would ship the wrong durations.', file=sys.stderr)
+        return 2
     os.makedirs(RAW, exist_ok=True)
     files = sorted(f for f in os.listdir(AUDIO) if f.endswith('.mp3'))
     durations = {}
