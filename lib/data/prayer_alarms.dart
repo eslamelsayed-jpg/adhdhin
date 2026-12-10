@@ -109,6 +109,19 @@ class PrayerAlarms {
       FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
+  /// Which bundled iqama recording belongs to a prayer. The files the owner
+  /// sent are per prayer, so the id is the prayer's, not one shared id.
+  static String? iqamaVoiceFor(String prayerAr) {
+    const byPrayer = <String, String>{
+      'الفجر': 'iqama-fajr',
+      'الظهر': 'iqama-dhuhr',
+      'العصر': 'iqama-asr',
+      'المغرب': 'iqama-maghrib',
+      'العشاء': 'iqama-isha',
+    };
+    return byPrayer[prayerAr];
+  }
+
   /// The pure part: the pre-adhan and iqama reminders.
   ///
   /// Sunrise is not a prayer, so it gets no iqama; it does get a pre-adhan
@@ -161,7 +174,9 @@ class PrayerAlarms {
             title: 'الإقامة · ${e.nameAr}',
             body: 'أقيمت صلاة ${e.nameAr}.',
             kind: AlarmKind.iqama,
-            voiceId: iqamaVoiceId,
+            // Each prayer has its own iqama recording, so the voice is the
+            // prayer's own and not one file shared by all five.
+            voiceId: iqamaVoiceFor(e.nameAr) ?? iqamaVoiceId,
           ),
         );
       }

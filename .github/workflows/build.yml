@@ -61,7 +61,7 @@ jobs:
         working-directory: android
         run: |
           set +e
-          ./gradlew testDebugUnitTest --no-daemon 2>&1 | tee /tmp/test.log
+          ./gradlew :app:testDebugUnitTest --no-daemon 2>&1 | tee /tmp/test.log
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then
             echo "::error::rollover tests failed: $(grep -i -m8 -E 'FAILED|error:|e: |What went wrong|not found' /tmp/test.log | tr '\n' ' ' | cut -c1-900)"

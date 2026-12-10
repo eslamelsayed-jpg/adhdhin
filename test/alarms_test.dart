@@ -124,7 +124,35 @@ void main() {
     expect(plans, hasLength(1));
     expect(plans.single.kind, AlarmKind.iqama);
     expect(plans.single.at, entries[0].at.add(const Duration(minutes: 25)));
-    expect(plans.single.voiceId, 'iqama-makkah');
+    // The owner sent one iqama recording per prayer, so Fajr's plan carries
+    // Fajr's own file, not one shared id.
+    expect(plans.single.voiceId, 'iqama-fajr');
+  });
+
+  test('every prayer takes its own iqama recording', () {
+    final plans = PrayerAlarms.planFor(
+      entries: _day(),
+      preAdhan: const {},
+      iqama: const {
+        'الفجر': Reminder(on: true, minutes: 25),
+        'الظهر': Reminder(on: true, minutes: 15),
+        'العصر': Reminder(on: true, minutes: 15),
+        'المغرب': Reminder(on: true, minutes: 5),
+        'العشاء': Reminder(on: true, minutes: 15),
+      },
+      iqamaVoiceId: 'iqama-makkah',
+    );
+    final voices = plans
+        .where((p) => p.kind == AlarmKind.iqama)
+        .map((p) => p.voiceId)
+        .toList();
+    expect(voices, <String>[
+      'iqama-fajr',
+      'iqama-dhuhr',
+      'iqama-asr',
+      'iqama-maghrib',
+      'iqama-isha',
+    ]);
   });
 
   group('what has to happen at each prayer time', () {

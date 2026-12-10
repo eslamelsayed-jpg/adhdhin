@@ -39,6 +39,8 @@ class AfterAdhan {
 
   static bool iqamaOn(SharedPreferences p) => p.getBool(iqamaOnKey) ?? false;
 
+  /// The fallback when a prayer has no recording of its own; each prayer's own
+  /// id is resolved by PrayerAlarms.iqamaVoiceFor.
   static String iqamaVoiceId(SharedPreferences p) =>
       p.getString(iqamaVoiceKey) ?? 'iqama-makkah';
 
