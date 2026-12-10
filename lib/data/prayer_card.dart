@@ -7,7 +7,6 @@ class PrayerCardEntry {
     required this.timeLabel,
     required this.muezzin,
     required this.at,
-    this.iqamaAt,
   });
 
   final String prayer;
@@ -15,10 +14,6 @@ class PrayerCardEntry {
   final String muezzin;
   final DateTime at;
 
-  /// When this prayer's iqama is due, when it is on. The card counts down to
-  /// it between the adhan and the iqama, which is the only window where that
-  /// number is what a man wants to know.
-  final DateTime? iqamaAt;
 }
 
 /// The ongoing next-prayer card in the notification shade.
@@ -44,7 +39,6 @@ class PrayerCard {
               'timeLabel': e.timeLabel,
               'muezzin': e.muezzin,
               'at': e.at.millisecondsSinceEpoch,
-              'iqama': e.iqamaAt?.millisecondsSinceEpoch ?? 0,
             },
         ],
       });

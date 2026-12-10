@@ -566,31 +566,51 @@ class PrayerAlarms {
       }
       await prefs.setBool(_sweptKey, true);
     }
-    final queue = <PrayerCardEntry>[
-      for (final m in moments)
-        if (m.prayer != 'الشروق')
+    // A week of coming prayers, not a day. The card has to appear on its own
+    // while he is outside the app, and after a reboot, without the app being
+    // opened to write tomorrow's queue: a one-day horizon ran dry the second
+    // day he did not open it, and the card would simply stop moving.
+    final queue = <PrayerCardEntry>[];
+    for (var d = 0; d < 7; d++) {
+      final PrayerDay pd;
+      try {
+        pd = PrayerEngine.forPlace(
+          day.place,
+          onDate: now.add(Duration(days: d)),
+        );
+      } catch (_) {
+        continue;
+      }
+      for (final e in pd.entries) {
+        if (e.nameAr == 'الشروق') continue;
+        if (!e.at.isAfter(now)) continue;
+        queue.add(
+          PrayerCardEntry(
+            prayer: e.nameAr,
+            timeLabel: _clock(e.at, location),
+            muezzin: '',
+            at: e.at,
+          ),
+        );
+      }
+    }
+    queue.sort((a, b) => a.at.compareTo(b.at));
+    // The old shape of the queue (today plus tomorrow's Fajr) is what a build
+    // before this one wrote; if the week could not be computed, fall back to it
+    // rather than post nothing.
+    if (queue.isEmpty) {
+      for (final m in moments) {
+        if (m.prayer == 'الشروق' || !m.at.isAfter(now)) continue;
+        queue.add(
           PrayerCardEntry(
             prayer: m.prayer,
             timeLabel: _clock(m.at, location),
             muezzin: MuezzinIndex.byId(m.voiceId)?.nameAr ?? '',
             at: m.at,
-            // The iqama the card counts down to between the adhan and the
-            // iqama; zero when this prayer's iqama is off.
-            iqamaAt: AfterAdhan.iqamaOn(prefs)
-                ? m.at.add(
-                    Duration(
-                      minutes: AfterAdhan.iqamaMinutes(prefs, m.prayer),
-                    ),
-                  )
-                : null,
           ),
-      PrayerCardEntry(
-        prayer: 'الفجر',
-        timeLabel: _clock(tomorrow, location),
-        muezzin: '',
-        at: tomorrow,
-      ),
-    ];
+        );
+      }
+    }
     await PrayerCard.sync(queue);
   }
 

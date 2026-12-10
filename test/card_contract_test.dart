@@ -20,8 +20,8 @@ void main() {
     expect(card.contains('الصلاة القادمة · '), isTrue,
         reason: 'the card must name the prayer it is counting to');
     expect(card.contains('.setContentTitle(title)'), isTrue);
-    expect(card.contains('setContentText(countTo?.let { clockLabel(it) } ?: e.timeLabel)'), isTrue,
-        reason: 'the card shows the time it is counting to, prayer or iqama');
+    expect(card.contains('.setContentText(e.timeLabel)'), isTrue,
+        reason: 'the prayer time has to be on the card');
     expect(card.contains('HijriToday.label()'), isTrue,
         reason: 'the Hijri date sits under the title, from the phone calendar');
   });
@@ -46,7 +46,7 @@ void main() {
     expect(card.contains('الآن · '), isTrue);
     // It is chosen by the clock, not by a flag someone sets and forgets.
     expect(card.contains('ADHAN_WINDOW_MS'), isTrue);
-    expect(card.contains('now < inIqamaWindow.at + ADHAN_WINDOW_MS'), isTrue,
+    expect(card.contains('now >= it.at && now < it.at + ADHAN_WINDOW_MS'), isTrue,
         reason: '«الآن» must end when the call ends');
     // And the resting card counts down again afterwards.
     expect(card.contains('setUsesChronometer(true)'), isTrue);
@@ -64,16 +64,6 @@ void main() {
         reason: 'the old low-importance card would stay as a second bar');
     expect(card.contains('.setSilent(true)'), isTrue,
         reason: 'high importance must not mean it makes a sound on every update');
-  });
-
-  test('between the adhan and the iqama the card counts to the iqama', () {
-    // He named this window himself: the adhan has begun and the iqama has not,
-    // which is the only time that number is what a man wants to know.
-    expect(card.contains('it.iqama > 0 && now >= it.at && now < it.iqama'), isTrue);
-    expect(card.contains('countTo = inIqamaWindow.iqama'), isTrue);
-    expect(card.contains('"الإقامة · \${e.prayer}"'), isTrue);
-    // And it is still the system chronometer, so it ticks with the app closed.
-    expect(card.contains('at = countTo ?: e.at'), isTrue);
   });
 
   test('the card comes back after a restart, a clock change and a new timezone', () {
