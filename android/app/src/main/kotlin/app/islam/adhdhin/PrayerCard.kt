@@ -47,7 +47,7 @@ object PrayerCard {
     }
 
     /** Stores the queue the app computed and brings the card up to date now. */
-    fun sync(ctx: Context, entries: List<Entry>) {
+    fun sync(ctx: Context, entries: List<PrayerQueue.Entry>) {
         val arr = JSONArray()
         for (e in entries) {
             val o = org.json.JSONObject()
