@@ -19,6 +19,9 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <!-- Keeps the alarm audible through Doze. -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- The battery dialog is the only way to be exempt from Doze; Android
+         will not grant it silently, so the app asks once, in plain Arabic. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 

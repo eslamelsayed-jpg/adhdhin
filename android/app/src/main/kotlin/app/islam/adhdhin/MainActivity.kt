@@ -1,8 +1,15 @@
 package app.islam.adhdhin
 
+import android.annotation.SuppressLint
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.WindowManager
+import androidx.core.app.NotificationManagerCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -74,5 +81,55 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // What the adhan needs from the system, and asking for the one part of
+        // it Android will not grant silently.
+        MethodChannel(engine.dartExecutor.binaryMessenger, "app.islam.adhdhin/perm")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "state" -> result.success(permissionState())
+                    "requestBattery" -> {
+                        requestBatteryExemption()
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /** What is granted right now, so the app can say plainly what will not work. */
+    private fun permissionState(): Map<String, Boolean> {
+        val notifications =
+            NotificationManagerCompat.from(this).areNotificationsEnabled()
+        val exact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(AlarmManager::class.java))
+                ?.canScheduleExactAlarms() ?: false
+        } else {
+            true
+        }
+        val battery = (getSystemService(PowerManager::class.java))
+            ?.isIgnoringBatteryOptimizations(packageName) ?: false
+        return mapOf(
+            "notifications" to notifications,
+            "exactAlarm" to exact,
+            "battery" to battery,
+        )
+    }
+
+    /**
+     * The battery dialog. Android will not grant this silently, so the most the
+     * app can do is put the system's own question in front of the owner with
+     * our reason next to it.
+     */
+    @SuppressLint("BatteryLife")
+    private fun requestBatteryExemption() {
+        val pm = getSystemService(PowerManager::class.java)
+        if (pm?.isIgnoringBatteryOptimizations(packageName) == true) return
+        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+        intent.data = Uri.parse("package:$packageName")
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
     }
 }

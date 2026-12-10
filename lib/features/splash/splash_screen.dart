@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/tokens.dart';
 import '../../data/places.dart';
 import '../../widgets/brand_mark.dart';
 import '../../widgets/mihrab.dart';
+import '../../data/permissions.dart';
+import '../permissions/permission_screen.dart';
 import '../shell/app_shell.dart';
 
 /// Opening screen, shown once per cold start (not when the app comes back from
@@ -45,7 +48,7 @@ class _SplashScreenState extends State<SplashScreen> {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 450),
-        pageBuilder: (_, _, _) => AppShell(places: places),
+        pageBuilder: (_, _, _) => _Entry(places: places),
         transitionsBuilder: (_, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
       ),
@@ -158,5 +161,49 @@ class _SplashScreenState extends State<SplashScreen> {
         ),
       ),
     );
+  }
+}
+
+/// The first thing after the opening screen: the one place the app asks for
+/// what the adhan needs, once per install, and then never again.
+class _Entry extends StatefulWidget {
+  const _Entry({required this.places});
+
+  final Places places;
+
+  @override
+  State<_Entry> createState() => _EntryState();
+}
+
+class _EntryState extends State<_Entry> {
+  static const String _askedKey = 'perm.asked.v1';
+
+  bool _asked = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    // No native permission side means no Android underneath - a widget test or
+    // a desktop run - and there is nothing to ask for there.
+    final state = await Permissions.state();
+    if (!mounted) return;
+    setState(() => _asked = (prefs.getBool(_askedKey) ?? false) || state.isEmpty);
+  }
+
+  Future<void> _done() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_askedKey, true);
+    if (mounted) setState(() => _asked = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_asked) return AppShell(places: widget.places);
+    return PermissionScreen(onDone: _done);
   }
 }
