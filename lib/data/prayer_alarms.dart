@@ -306,6 +306,13 @@ class PrayerAlarms {
       }
       for (final p in plans) {
         if (!p.at.isAfter(now)) continue;
+        // The iqama alert exists to sound the iqama. With no recording in the
+        // package it would arrive silent, so it is not placed at all rather
+        // than posted as an empty card.
+        if (p.kind == AlarmKind.iqama &&
+            !await _hasAudio('iqama-${p.voiceId ?? 'iqama-makkah'}')) {
+          continue;
+        }
         await _plugin.zonedSchedule(
           id: p.id,
           title: p.title,
@@ -404,7 +411,10 @@ class PrayerAlarms {
       // The du'a, when he wants it: it starts only after the adhan has ended,
       // plus the quiet gap he chose. The adhan's own length comes from the file
       // that will actually play, so the two can never overlap.
-      if (duaOn && m.adhan) {
+      // No recording inside the package means no du'a alert at all: a card that
+      // arrives silent is exactly what he does not want. The du'a itself stays
+      // a feature of the app; only its alert waits for a file.
+      if (duaOn && m.adhan && duaAudio) {
         final seconds = await _adhanSeconds(m.voiceId);
         final at = AfterAdhan.duaAt(
           adhanStart: m.at,
