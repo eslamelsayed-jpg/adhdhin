@@ -33,5 +33,18 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // The bundled recordings ship once, as raw resources. This hands Dart a
+        // playable file for one of them instead of a second copy in the assets.
+        MethodChannel(engine.dartExecutor.binaryMessenger, "app.islam.adhdhin/raw")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "path" -> {
+                        val name = call.argument<String>("name")
+                        val ext = call.argument<String>("ext") ?: "ogg"
+                        result.success(RawAudio.path(this, name, ext))
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 }

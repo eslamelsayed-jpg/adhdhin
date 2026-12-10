@@ -37,5 +37,25 @@ build step.
 | `iqama-fajr.mp3` | 43.24 s | archive.org `IqamaMakkahFajr3111434SheikhAhmadBasnawi` - Iqama, Makkah Fajr [3-11-1434], Sheikh Ahmad Basnawi |
 | `iqama-dhuhr.mp3` | 50.50 s | archive.org `MakkahDuhurAdhanIqamah26thAug2013` - Makkah Dhuhr Adhan & Iqamah, 26 Aug 2013 |
 | `iqama-asr.mp3` | 37.65 s | archive.org `2913MakkahAsrAdhanIqamahSheikhEsamAliKhan` - 2-9-13 Makkah Asr Adhan & Iqamah, Sheikh Esam Ali Khan |
-| `iqama-maghrib.mp3` | 34.40 s | archive.org `adhaniqamah25081433omarsunbul` - Adhan & Iqamah, 25-08-1433, Omar Sunbul. A phone capture; the weakest of the five, known and accepted, replaceable later without a code change. |
+| `iqama-maghrib.mp3` | 48.60 s | Supplied by the owner's audio agent on 10 Dec 2026, replacing a phone capture that was the weakest of the five. **No source is recorded**: the archive item reported for it, `EqamalAlmaghreb29-10-1430`, does not exist - https://archive.org/details/EqamalAlmaghreb29-10-1430 answers 404 and the metadata API returns an empty record, where a real item returns its files. Nothing is claimed about where it came from until a source that resolves is found. The recording names neither mosque nor muezzin, and the app names none for Maghrib. |
 | `iqama-isha.mp3` | 44.89 s | archive.org `IqamaMakkahIsha1111434SheikhFaroukHadrawi` - Iqama, Makkah Isha [1-11-1434], Sheikh Farouk Hadrawi |
+
+## What the build does to the audio, and what it does not
+
+The voice recordings are re-encoded at build time, by `tool/measure_audio.py`,
+from whatever the fetch step downloaded: Opus at 64 kbps mono or 96 kbps
+stereo, keeping the source's channel count. The sources run 128-322 kbps, far
+more than a phone speaker can tell apart, and the package has a size the owner
+set; this is where that size is won. Each encoded file is checked before the
+build uses it: it decodes, and its length matches the source's to within a
+second. The sunrise sound is trimmed to two minutes with a fade for the same
+reason.
+
+The six files above are copied byte for byte. They are recordings the owner has
+heard, and a re-encode would only make them worse: the du'a and the iqamas are
+placed in `res/raw` exactly as they are committed here.
+
+The recordings ship once. A notification can only sound a resource inside the
+APK, so they live in `res/raw`; the app plays those same resources through
+`lib/data/raw_audio.dart` instead of carrying a second copy in Flutter's asset
+bundle, which was 81 MiB of a 189 MiB package.

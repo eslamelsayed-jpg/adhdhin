@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'muezzins.dart';
+import 'raw_audio.dart';
 
 /// Plays one adhan, fetching the recording the first time its voice is used.
 ///
@@ -115,7 +116,24 @@ class AdhanPlayer extends ChangeNotifier {
       await player.stop();
       File? file;
       if (m.bundled) {
-        await player.setAsset(m.asset!);
+        // One copy in the package: the recording is a raw resource, and Android
+        // hands back a playable file for it.
+        final name = RawAudio.resourceFor(m.id);
+        var path = await RawAudio.pathFor(name);
+        if (path == null) {
+          // The system can clear the cache between plays, so the remembered
+          // path may be stale rather than the resource missing.
+          RawAudio.forget();
+          path = await RawAudio.pathFor(name);
+        }
+        if (path == null) {
+          lastError = 'تعذّر تشغيل هذا الصوت.';
+          current = m;
+          playing = false;
+          notifyListeners();
+          return false;
+        }
+        await player.setFilePath(path);
       } else {
         file = await download(m);
         await player.setFilePath(file.path);
