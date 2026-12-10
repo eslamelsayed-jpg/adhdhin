@@ -20,9 +20,14 @@ Future<void> main(List<String> args) async {
   // The voices the owner named by name come first, then Fajr, then the rest in
   // index order: the list he asked for must never be the part a budget cut
   // takes away.
+  // The seven voices the owner named as the defaults. ياسر الدوسري stays among
+  // them at his measured 67 kbps mono: the owner chose to keep him as he is and
+  // to let the list show the number, rather than swap him out.
   const named = <String>[
+    'ahmad-alnafees',
     'nasr-qatami',
     'yasser-dosari',
+    'naqshabandi',
     'hamad-daghriri',
     'abdulbasit',
     'makkah-haram',

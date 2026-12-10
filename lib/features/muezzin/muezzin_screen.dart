@@ -45,21 +45,25 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
 
   Future<void> _load() async {
     try {
-    final voices = await MuezzinIndex.load();
-    final prefs = await SharedPreferences.getInstance();
-    final done = <String>{};
-    for (final v in voices) {
-      if (v.bundled || await AdhanPlayer.instance.isDownloaded(v.id)) done.add(v.id);
-    }
-    if (!mounted) return;
-    setState(() {
-      _voices = voices;
-      _downloaded
-        ..clear()
-        ..addAll(done);
-      _selected = prefs.getString('muezzin') ?? (voices.isEmpty ? '' : voices.first.id);
-      _dua = prefs.getBool('dua_after_adhan') ?? false;
-    });
+      final voices = await MuezzinIndex.load();
+      final prefs = await SharedPreferences.getInstance();
+      final done = <String>{};
+      for (final v in voices) {
+        if (v.bundled || await AdhanPlayer.instance.isDownloaded(v.id)) {
+          done.add(v.id);
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _voices = voices;
+        _downloaded
+          ..clear()
+          ..addAll(done);
+        _selected =
+            prefs.getString('muezzin') ??
+            (voices.isEmpty ? '' : voices.first.id);
+        _dua = prefs.getBool('dua_after_adhan') ?? false;
+      });
     } catch (e) {
       // The list still works without the saved choice; it starts at the first
       // voice instead.
@@ -109,6 +113,7 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
   @override
   Widget build(BuildContext context) {
     final shown = MuezzinIndex.search(_query)
+        .where((m) => !m.belowFloor)
         .where((m) => !widget.fajrOnly || m.fajr)
         .toList(growable: false);
     return Scaffold(
@@ -137,7 +142,9 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${_voices.length} صوتًا · ${_downloaded.length} على الجهاز',
+                      _query.trim().isEmpty
+                          ? '${shown.length} صوتًا · ${_downloaded.length} على الجهاز'
+                          : '${shown.length} من ${_voices.length} · ${_downloaded.length} على الجهاز',
                       style: TextStyle(
                         fontFamily: T.arabic,
                         fontSize: 12,
@@ -162,14 +169,21 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           hintText: 'ابحث عن مؤذن',
                           hintStyle: TextStyle(
                             fontFamily: T.arabic,
                             fontSize: 13,
                             color: T.textMuted,
                           ),
-                          prefixIcon: Icon(Icons.search, size: 18, color: T.textMuted),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            size: 18,
+                            color: T.textMuted,
+                          ),
                         ),
                       ),
                     ),
@@ -177,7 +191,12 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(T.pagePadding, 10, T.pagePadding, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  T.pagePadding,
+                  10,
+                  T.pagePadding,
+                  0,
+                ),
                 child: Text(
                   'الإنترنت يُستخدم لتنزيل صوت المؤذن الذي تختاره فقط، ثم يعمل الصوت دون اتصال.',
                   style: TextStyle(
@@ -191,30 +210,18 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
               const SizedBox(height: 8),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(T.pagePadding, 8, T.pagePadding, 8),
-                  itemCount: shown.length,
-                  itemBuilder: (_, i) => _row(shown[i]),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(T.pagePadding, 0, T.pagePadding, 12),
-                child: Material(
-                  color: T.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  child: SwitchListTile.adaptive(
-                    value: _dua,
-                    onChanged: _setDua,
-                    activeThumbColor: T.gold,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                    title: Text(
-                      'دعاء بعد الأذان',
-                      style: TextStyle(fontFamily: T.arabic, fontSize: 13.5, color: T.textPrimary),
-                    ),
-                    subtitle: Text(
-                      'الدعاء الوارد بعد الأذان — مطفأ افتراضيًا.',
-                      style: TextStyle(fontFamily: T.arabic, fontSize: 11, color: T.textMuted),
-                    ),
+                  padding: const EdgeInsets.fromLTRB(
+                    T.pagePadding,
+                    8,
+                    T.pagePadding,
+                    12,
                   ),
+                  // The du'a switch scrolls with the list instead of sitting
+                  // pinned at the bottom, where on a short screen it lost its
+                  // lower half under the tab bar.
+                  itemCount: shown.length + 1,
+                  itemBuilder: (_, i) =>
+                      i < shown.length ? _row(shown[i]) : _duaTile(),
                 ),
               ),
             ],
@@ -224,16 +231,49 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
     );
   }
 
+  Widget _duaTile() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Material(
+        color: T.surface,
+        borderRadius: BorderRadius.circular(16),
+        child: SwitchListTile.adaptive(
+          value: _dua,
+          onChanged: _setDua,
+          activeThumbColor: T.gold,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+          title: Text(
+            'دعاء بعد الأذان',
+            style: TextStyle(
+              fontFamily: T.arabic,
+              fontSize: 13.5,
+              color: T.textPrimary,
+            ),
+          ),
+          subtitle: Text(
+            'الدعاء الوارد بعد الأذان — مطفأ افتراضيًا.',
+            style: TextStyle(
+              fontFamily: T.arabic,
+              fontSize: 11,
+              color: T.textMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _row(Muezzin m) {
     final isSel = m.id == _selected;
     final has = _downloaded.contains(m.id);
-    final busy = AdhanPlayer.instance.downloading &&
+    final busy =
+        AdhanPlayer.instance.downloading &&
         AdhanPlayer.instance.current?.id == m.id;
     final state = busy
         ? 'جارٍ التحميل…'
         : has
-            ? 'على الجهاز'
-            : 'غير محمّل · ${m.sizeLabel}';
+        ? 'على الجهاز'
+        : 'غير محمّل · ${m.sizeLabel}';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GestureDetector(
@@ -261,14 +301,53 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      m.nameAr,
-                      style: TextStyle(
-                        fontFamily: T.arabic,
-                        fontSize: 14.5,
-                        fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
-                        color: isSel ? T.gold : T.textPrimary,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            m.nameAr,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: T.arabic,
+                              fontSize: 14.5,
+                              fontWeight: isSel
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                              color: isSel ? T.gold : T.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (m.kbps > 0) ...[
+                          const SizedBox(width: 6),
+                          // The measured bitrate of the file itself, next to
+                          // the name. Below the 192 kbps bar it is the honest
+                          // signal that the recording is the best copy that
+                          // exists, not a clean one.
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: m.belowBar ? T.surface : T.tile,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: m.belowBar ? T.dividerFull : T.goldDim,
+                                width: 0.7,
+                              ),
+                            ),
+                            child: Text(
+                              m.qualityLabel,
+                              textDirection: TextDirection.ltr,
+                              style: TextStyle(
+                                fontFamily: T.arabic,
+                                fontSize: 9.5,
+                                color: m.belowBar ? T.textMuted : T.gold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(

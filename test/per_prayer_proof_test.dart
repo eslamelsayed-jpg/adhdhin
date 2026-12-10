@@ -120,9 +120,11 @@ void main() {
     await _settle(t);
 
     // A Fajr-legal voice that is not the one Fajr started on.
+    // Fajr-legal, not the one Fajr started on, and actually offered in the
+    // list: a source under the quality floor is not on screen to tap.
     final target = (await MuezzinIndex.load()).firstWhere(
-      (m) => m.fajr && m.id != _seed['الفجر'],
-      orElse: () => (MuezzinIndex.all).first,
+      (m) => m.fajr && m.id != _seed['الفجر'] && !m.belowFloor,
+      orElse: () => MuezzinIndex.all.firstWhere((m) => !m.belowFloor),
     );
     await t.tap(find.text(target.nameAr).first);
     await _settle(t);

@@ -10,6 +10,11 @@ import 'package:material_ui/material_ui.dart' show Color;
 class NotificationLook {
   NotificationLook._();
 
+  /// The notification small icon. Android paints it from its alpha channel
+  /// only, so it is the flat mihrab silhouette, never the launcher icon: the
+  /// launcher icon has a background of its own and lands as a white blob.
+  static const String smallIcon = 'ic_stat_adhan';
+
   /// The app's deep green, the same family as the dark screens.
   static const Color accent = Color(0xFF1B4D32);
   static const Color gold = Color(0xFFD9B66A);
@@ -83,7 +88,8 @@ class NotificationLook {
         channelDescription: 'صوت طبيعي عند الشروق.',
         importance: Importance.max,
         priority: Priority.max,
-        color: accent,
+        icon: smallIcon,
+      color: accent,
         colorized: true,
         largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
         category: AndroidNotificationCategory.alarm,
@@ -131,7 +137,8 @@ class NotificationLook {
         channelDescription: 'الدعاء بعد انتهاء الأذان.',
         importance: Importance.max,
         priority: Priority.max,
-        color: accent,
+        icon: smallIcon,
+      color: accent,
         colorized: true,
         largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
         category: AndroidNotificationCategory.alarm,
@@ -156,7 +163,8 @@ class NotificationLook {
         channelDescription: 'نداء الإقامة في وقتها.',
         importance: Importance.max,
         priority: Priority.max,
-        color: accent,
+        icon: smallIcon,
+      color: accent,
         colorized: true,
         largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
         category: AndroidNotificationCategory.alarm,
@@ -198,6 +206,7 @@ class NotificationLook {
       channelDescription: 'شريط دائم يعرض الصلاة القادمة والوقت المتبقي لها.',
       importance: Importance.low,
       priority: Priority.low,
+      icon: smallIcon,
       color: accent,
       colorized: true,
       largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
@@ -232,6 +241,7 @@ class NotificationLook {
       channelDescription: 'صوت الأذان عند دخول وقت الصلاة.',
       importance: Importance.max,
       priority: Priority.max,
+      icon: smallIcon,
       color: accent,
       colorized: true,
       largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),

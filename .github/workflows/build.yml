@@ -27,7 +27,7 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - name: Fetch the bundled voices
-        run: dart run tool/fetch_voices.dart 95
+        run: dart run tool/fetch_voices.dart 250
       # The adhan the notification plays has to be an Android raw resource:
       # a notification can only sound a file that is inside the APK. The
       # recording is never committed, so it is copied here from the voices the

@@ -7,7 +7,7 @@
     "العشاء": "yasser-dosari"
   },
   "after": {
-    "الفجر": "fajr-haram",
+    "الفجر": "yemen-fajr",
     "الظهر": "afasy",
     "العصر": "nasr-qatami",
     "المغرب": "makkah-haram",
@@ -22,5 +22,5 @@
     "المغرب",
     "العشاء"
   ],
-  "chosen": "أذان الفجر — الحرم"
+  "chosen": "أذان اليمن (فجر)"
 }

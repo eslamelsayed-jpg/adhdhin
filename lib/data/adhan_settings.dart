@@ -28,9 +28,31 @@ class AdhanSettings {
   static bool _fits(String prayer, Muezzin m) =>
       prayer != 'الفجر' || m.fajr;
 
+  /// The voice a fresh install starts each prayer on. The owner named seven
+  /// voices as the defaults; five of them seed the five prayers and the other
+  /// two lead the list. Fajr takes a recording made for the Fajr call, because
+  /// a general adhan does not carry Fajr's extra lines.
+  static const Map<String, String> seeded = <String, String>{
+    'الفجر': 'fajr-makkah-hd',
+    'الظهر': 'abdulbasit',
+    'العصر': 'nasr-qatami',
+    'المغرب': 'hamad-daghriri',
+    'العشاء': 'ahmad-alnafees',
+  };
+
   /// The first voice that is allowed for this prayer: Fajr only takes the
-  /// recordings made for the Fajr call, which carry its extra lines.
+  /// recordings made for the Fajr call, which carry its extra lines, and a
+  /// source under the floor is never chosen for the user.
   static String _fallbackId(String prayer, List<Muezzin> voices) {
+    final seed = seeded[prayer];
+    if (seed != null) {
+      for (final m in voices) {
+        if (m.id == seed && _fits(prayer, m) && !m.belowFloor) return m.id;
+      }
+    }
+    for (final m in voices) {
+      if (_fits(prayer, m) && !m.belowFloor) return m.id;
+    }
     for (final m in voices) {
       if (_fits(prayer, m)) return m.id;
     }

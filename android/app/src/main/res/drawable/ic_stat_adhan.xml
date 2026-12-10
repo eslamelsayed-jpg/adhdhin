@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The notification's small icon: the app's own mark, a crescent.
+
+  Android paints a notification's small icon from its alpha channel only, so
+  whatever is handed to it is flattened to a single tint (white in the shade,
+  the accent colour on Android 12+). That is why this is a white vector and not
+  the launcher icon: a coloured square with its own background loses every edge
+  and lands as a white blob.
+
+  The shape is the same crescent the app draws on its own screens (BrandMark:
+  one disc with a second disc cut out of it, offset right and up), scaled up to
+  fill the 24dp box so it still reads when Android shrinks it to 18dp. No star,
+  no polygon: he read an eight-point star as the other symbol and asked for it
+  gone.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,12 m-8.4,0 a8.4,8.4 0 1,0 16.8,0 a8.4,8.4 0 1,0 -16.8,0 Z M16.2,10.8 m-8.0,0 a8.0,8.0 0 1,0 16.0,0 a8.0,8.0 0 1,0 -16.0,0 Z" />
+</vector>

@@ -1,7 +1,21 @@
 {
  "generated": "2026-12-08",
- "note": "each url verified: HTTP 206 audio/mpeg",
+ "note": "each url verified: HTTP 206 audio/mpeg; kbps/hz measured with ffprobe on the file that ships in the APK",
  "voices": [
+  {
+   "id": "ahmad-alnafees",
+   "nameAr": "أحمد النفيس",
+   "url": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/HEAD/Ahmad_Al_Nafees_%28%D8%A3%D8%AD%D9%85%D8%AF_%D8%A7%D9%84%D9%86%D9%81%D9%8A%D8%B3%29.mp3",
+   "bytes": 3409337,
+   "kbps": 128,
+   "hz": 44100,
+   "featured": true,
+   "source": {
+    "site": "github.com/Kiwifu/adhan-mp3",
+    "page": "https://github.com/Kiwifu/adhan-mp3",
+    "note": "أذان أحمد النفيس — 128 كيلوبت/ث stereo، 44.1 kHz، 3:32 — من أرشيف أذانات عام على GitHub"
+   }
+  },
   {
    "id": "abdulbasit",
    "nameAr": "عبد الباسط عبد الصمد",
@@ -12,7 +26,10 @@
     "site": "islamweb.com",
     "page": "https://audio.islamweb.com/audio/info/404627",
     "note": "أذان الفجر بصوت الشيخ عبد الباسط عبد الصمد، مكتبة إسلام ويب الصوتية المجانية"
-   }
+   },
+   "kbps": 322,
+   "hz": 44100,
+   "featured": true
   },
   {
    "id": "hamad-daghriri",
@@ -24,7 +41,10 @@
     "site": "islamweb.com",
     "page": "https://audio.islamweb.com/audio/info/420728",
     "note": "أذان بصوت الشيخ حمد الدغريري، مكتبة إسلام ويب الصوتية المجانية"
-   }
+   },
+   "kbps": 131,
+   "hz": 44100,
+   "featured": true
   },
   {
    "id": "yasser-dosari",
@@ -36,7 +56,10 @@
     "site": "islamweb.com",
     "page": "https://audio.islamweb.com/audio/info/319070",
     "note": "أذان بصوت الشيخ ياسر الدوسري، مكتبة إسلام ويب الصوتية المجانية"
-   }
+   },
+   "kbps": 67,
+   "hz": 32000,
+   "featured": true
   },
   {
    "id": "nasr-qatami",
@@ -48,7 +71,10 @@
     "site": "islamweb.com",
     "page": "https://audio.islamweb.com/audio/info/317311",
     "note": "أذان بصوت الشيخ ناصر القطامي، مكتبة إسلام ويب الصوتية المجانية"
-   }
+   },
+   "kbps": 132,
+   "hz": 44100,
+   "featured": true
   },
   {
    "id": "naqshabandi",
@@ -60,7 +86,10 @@
     "site": "nourelquran.com",
     "page": "https://www.nourelquran.com/play-7833.html",
     "note": "أذان بصوت الشيخ سيد النقشبندي، 320 kbps، 44.1 kHz ستيريو، 2:37 — أذان لا دعاء"
-   }
+   },
+   "kbps": 322,
+   "hz": 44100,
+   "featured": true
   },
   {
    "id": "abu-hazim",
@@ -76,7 +105,9 @@
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
    },
-   "fajr": true
+   "fajr": true,
+   "kbps": 128,
+   "hz": 44100
   },
   {
    "id": "afasy",
@@ -91,7 +122,9 @@
     "file": "A Very Beautiful Adzan by Mishary Al Afasy.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 192,
+   "hz": 48000
   },
   {
    "id": "albani",
@@ -106,7 +139,9 @@
     "file": "Adzan - Al Albani.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 32,
+   "hz": 22050
   },
   {
    "id": "aqsa",
@@ -121,7 +156,9 @@
     "file": "Adzan (Alaqsa).mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 98,
+   "hz": 22050
   },
   {
    "id": "baitul-ihsan",
@@ -136,7 +173,9 @@
     "file": "Adzan Masjid Baitul Ihsan BI.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 128,
+   "hz": 32000
   },
   {
    "id": "bajunaid",
@@ -151,7 +190,9 @@
     "file": "Adzan - M. Taha Bajunaid.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 192,
+   "hz": 48000
   },
   {
    "id": "bosnia",
@@ -166,7 +207,9 @@
     "file": "Adzan - Bosnia.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 48,
+   "hz": 32000
   },
   {
    "id": "fajr-haram",
@@ -182,7 +225,9 @@
     "file": "Adzan-SubuhMakkah1.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 32,
+   "hz": 16000
   },
   {
    "id": "fajr-makkah",
@@ -198,7 +243,9 @@
     "file": "adzan_subuh-makkah1.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 32,
+   "hz": 16000
   },
   {
    "id": "fajr-mesir",
@@ -214,7 +261,9 @@
     "file": "adzan_subuh-mesir.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 40,
+   "hz": 11025
   },
   {
    "id": "hussain-rajab",
@@ -229,7 +278,9 @@
     "file": "adzan-hussain_rajab.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 48,
+   "hz": 32000
   },
   {
    "id": "iran",
@@ -244,7 +295,9 @@
     "file": "Adzan - Iran.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 48,
+   "hz": 32000
   },
   {
    "id": "madinah-nabawi",
@@ -259,7 +312,9 @@
     "file": "Adzan (Madina).mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 82,
+   "hz": 22050
   },
   {
    "id": "makkah-haram",
@@ -273,7 +328,10 @@
     "page": "https://archive.org/details/Mp3CollectionAdzan",
     "license": "CC BY-NC-ND 4.0",
     "note": "تسجيل الحرم المكي بجودة 192 كيلوبت/ث"
-   }
+   },
+   "kbps": 192,
+   "hz": 44100,
+   "featured": true
   },
   {
    "id": "melayu",
@@ -288,7 +346,9 @@
     "file": "Adzan From East Asia (Melayu).mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 48,
+   "hz": 32000
   },
   {
    "id": "misr",
@@ -303,7 +363,9 @@
     "file": "Adzan (Egypt).mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 97,
+   "hz": 22050
   },
   {
    "id": "syria",
@@ -318,7 +380,9 @@
     "file": "adzan-syria.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 105,
+   "hz": 22050
   },
   {
    "id": "turkey",
@@ -333,7 +397,9 @@
     "file": "Adzan - Turkey.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 48,
+   "hz": 32000
   },
   {
    "id": "uae",
@@ -348,7 +414,9 @@
     "file": "Adzan - Uea.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 48,
+   "hz": 32000
   },
   {
    "id": "yemen-fajr",
@@ -364,7 +432,9 @@
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
    },
-   "fajr": true
+   "fajr": true,
+   "kbps": 128,
+   "hz": 44100
   },
   {
    "id": "yusuf-islam",
@@ -379,7 +449,9 @@
     "file": "Adzan - Yusuf Islam.mp3",
     "license": "CC BY-NC-ND 4.0",
     "page": "https://archive.org/details/Mp3CollectionAdzan"
-   }
+   },
+   "kbps": 48,
+   "hz": 32000
   },
   {
    "id": "fajr-makkah-hd",
@@ -391,7 +463,9 @@
     "site": "archive.org",
     "page": "https://archive.org/details/AdhanAlharamAlmakki",
     "note": "أذان الفجر من الحرم المكي، 128 kbps، 44.1 kHz، 4:01"
-   }
+   },
+   "kbps": 128,
+   "hz": 44100
   }
  ]
 }
