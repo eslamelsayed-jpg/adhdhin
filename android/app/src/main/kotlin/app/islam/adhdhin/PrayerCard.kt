@@ -138,8 +138,11 @@ object PrayerCard {
                 )
             )
             .setColor(ACCENT)
+            // Content view only. Setting a big content view as well makes
+            // Android treat the card as expandable, which is what put the
+            // chevron on it: the owner's card must be readable at rest, with
+            // nothing held behind an expand.
             .setCustomContentView(v)
-            .setCustomBigContentView(v)
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)

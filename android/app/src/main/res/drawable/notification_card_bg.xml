@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The card behind the custom notification. Both colours are the badge's own: a
-  green a shade deeper than the badge's disc, so the disc separates from the
-  card instead of disappearing into it, and the badge's gold for the hairline.
+  The card behind the custom notification: the badge's own green, a shade
+  deeper than its disc so the disc separates from the card.
+  No hairline. The system already draws the notification's own light frame
+  around this view, and a stroke inside it read as a second frame: the owner
+  asked for the white frame to go, and while the system's inset cannot be
+  removed, our own border on top of it can.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="#173F29" />
     <corners android:radius="18dp" />
-    <stroke android:width="1dp" android:color="#3E7A56" />
 </shape>
