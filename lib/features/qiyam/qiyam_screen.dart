@@ -138,31 +138,19 @@ class _QiyamScreenState extends State<QiyamScreen> {
                       child: Column(
                         children: [
                           Text(
-                            'تَتَجَافَىٰ جُنُوبُهُمْ عَنِ الْمَضَاجِعِ يَدْعُونَ رَبَّهُمْ خَوْفًا وَطَمَعًا وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ',
+                            'وَالَّذِينَ يَبِيتُونَ لِرَبِّهِمْ سُجَّدًا وَقِيَامًا',
                             textAlign: TextAlign.center,
                             textDirection: TextDirection.rtl,
                             style: TextStyle(
                               fontFamily: T.uthmani,
-                              fontSize: 18,
-                              height: 2.0,
-                              color: T.textPrimary,
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          Text(
-                            'فَلَا تَعْلَمُ نَفْسٌ مَّا أُخْفِيَ لَهُم مِّن قُرَّةِ أَعْيُنٍ جَزَاءً بِمَا كَانُوا يَعْمَلُونَ',
-                            textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl,
-                            style: TextStyle(
-                              fontFamily: T.uthmani,
-                              fontSize: 18,
-                              height: 2.0,
+                              fontSize: 22,
+                              height: 2.1,
                               color: T.textPrimary,
                             ),
                           ),
                           SizedBox(height: 8),
                           Text(
-                            'سورة السجدة · الآيتان ١٦ و ١٧ · تلاوة المنشاوي',
+                            'سورة الفرقان · الآية ٦٤ · تلاوة المنشاوي',
                             style: TextStyle(
                               fontFamily: T.arabic,
                               fontSize: 11,

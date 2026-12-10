@@ -15,7 +15,7 @@ class QiyamReminder {
 
   /// The ayah, recited by المنشاوي, fetched at build time by
   /// tool/fetch_voices.dart.
-  static const String assetPath = 'assets/audio/qiyam-32-16.mp3';
+  static const String assetPath = 'assets/audio/qiyam-25-64.mp3';
 
   static const int _id = 3001;
   static const String _channelId = 'qiyam';

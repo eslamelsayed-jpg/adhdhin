@@ -212,4 +212,29 @@ void main() {
     expect(kLightMode.value, isTrue, reason: 'the stored choice was not applied');
     expect(T.palette.brightness, Brightness.light);
   });
+
+  // Sunrise must not offer an adhan at all. It opens its own screen with a
+  // natural sound and says in words that there is no muezzin here.
+  testWidgets('the sunrise row opens sunrise sounds, not an adhan', (t) async {
+    await boot(t);
+    await t.tap(find.byKey(const Key('prayer-الشروق')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('الشروق ليس صلاة، ولا أذان له ولا إقامة.'), findsOneWidget);
+    expect(find.text('اسمع الأذان'), findsNothing);
+    expect(find.text('تغيير المؤذن'), findsNothing);
+    expect(find.text('عصافير الفجر'), findsOneWidget);
+    expect(find.text('اسمع الصوت'), findsOneWidget);
+
+    // Choosing a sound and switching the alert on is stored, not just drawn.
+    await t.tap(find.text('جوقة الفجر'));
+    await t.pump();
+    await t.tap(find.byKey(const Key('sunrise-on')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('sunrise.sound'), 'sunrise-dawn');
+    expect(prefs.getBool('sunrise.on'), isTrue);
+  });
 }

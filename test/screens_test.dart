@@ -6,7 +6,9 @@ import 'package:adhdhin/core/tokens.dart';
 import 'package:adhdhin/data/adhan_player.dart';
 import 'package:adhdhin/data/muezzins.dart';
 import 'package:adhdhin/features/adhan/adhan_playing_screen.dart';
+import 'package:adhdhin/features/qibla/qibla_screen.dart';
 import 'package:adhdhin/features/qiyam/qiyam_screen.dart';
+import 'package:adhdhin/features/sunrise/sunrise_screen.dart';
 import 'package:adhdhin/data/prayer_engine.dart';
 import 'package:adhdhin/features/location/location_screen.dart';
 import 'package:flutter/services.dart';
@@ -100,6 +102,30 @@ Future<void> _tour(WidgetTester t) async {
 
     await _tap(t, 'المؤذن');
     await _shot(t, '04-muezzin');
+
+    // The qibla dial and the sunrise screen live on the home tab.
+    await _tap(t, 'الرئيسية');
+
+    // The qibla dial with a compass heading in it, so the golden shows a
+    // turned dial rather than the no-sensor fallback.
+    QiblaScreen.debugHeading = 100;
+    await t.tap(find.text('اتجاه القبلة').first);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    await _shot(t, '11-qibla');
+    QiblaScreen.debugHeading = null;
+    Navigator.of(t.element(find.byType(QiblaScreen))).pop();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+
+    // Sunrise has no adhan: its own screen, with natural sounds.
+    await t.tap(find.byKey(const Key('prayer-الشروق')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    await _shot(t, '12-sunrise');
+    Navigator.of(t.element(find.byType(SunriseScreen))).pop();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
 
     await _tap(t, 'المزيد');
     await _shot(t, '05-more');

@@ -2,6 +2,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'notification_look.dart';
 import 'prayer_engine.dart';
 
 /// One reminder the phone should raise, worked out before anything is
@@ -23,6 +24,32 @@ class AlarmPlan {
   String toString() => '$id @ $at: $title';
 }
 
+/// One prayer time and what has to happen at it: the adhan, and the shade
+/// line that names the prayer after it.
+class PrayerMoment {
+  const PrayerMoment({
+    required this.id,
+    required this.at,
+    required this.prayer,
+    required this.adhan,
+    required this.nextPrayer,
+    required this.nextAt,
+  });
+
+  final int id;
+  final DateTime at;
+  final String prayer;
+
+  /// False for sunrise, which has no adhan, and for a prayer the user turned
+  /// the call off for.
+  final bool adhan;
+  final String nextPrayer;
+  final DateTime nextAt;
+
+  @override
+  String toString() => '$prayer @ $at -> $nextPrayer${adhan ? ' +adhan' : ''}';
+}
+
 /// Whether a reminder is on for one prayer, and how many minutes from the
 /// adhan it sits.
 class Reminder {
@@ -34,7 +61,8 @@ class Reminder {
   static const Reminder off = Reminder(on: false, minutes: 0);
 }
 
-/// Pre-adhan and iqama reminders for the five prayers.
+/// Everything the phone has to do at a prayer time: the pre-adhan reminder,
+/// the iqama reminder, the adhan itself, and the rollover of the shade line.
 ///
 /// A reminder is scheduled from the times already computed for the day, so it
 /// can never fire at a minute the screen is not showing. Ids are stable per
@@ -45,12 +73,17 @@ class PrayerAlarms {
   static final PrayerAlarms instance = PrayerAlarms._();
 
   static const int _base = 2000;
-  static const String _channelId = 'prayer_reminders';
+
+  /// A channel id that carries a sound. It is versioned because Android fixes
+  /// a channel's sound when the channel is created: an install that already
+  /// has the old silent channel keeps it, and only a new id gets the adhan.
+  static const String _reminderChannelId = NotificationLook.reminderChannelId;
+  static const int _nextId = 1001;
 
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
-  /// The pure part: what should be scheduled, given the day and the choices.
+  /// The pure part: the pre-adhan and iqama reminders.
   ///
   /// Sunrise is not a prayer, so it gets no iqama; it does get a pre-adhan
   /// warning when the Fajr reminder is on, because that is the moment Fajr's
@@ -85,6 +118,33 @@ class PrayerAlarms {
     return plans;
   }
 
+  /// The other pure part: what has to exist at every prayer time.
+  ///
+  /// The adhan is skipped for sunrise and for a prayer the user silenced. The
+  /// rollover is placed at the same minute as the adhan, so the shade line
+  /// names the following prayer the moment this one begins, with no timer
+  /// left to be killed.
+  static List<PrayerMoment> momentsFor({
+    required List<PrayerEntry> entries,
+    required DateTime nextFajr,
+    required Set<String> adhanOn,
+  }) {
+    final out = <PrayerMoment>[];
+    for (var i = 0; i < entries.length; i++) {
+      final e = entries[i];
+      final next = i + 1 < entries.length ? entries[i + 1] : null;
+      out.add(PrayerMoment(
+        id: _base + 500 + i,
+        at: e.at,
+        prayer: e.nameAr,
+        adhan: e.nameAr != 'الشروق' && adhanOn.contains(e.nameAr),
+        nextPrayer: next?.nameAr ?? 'الفجر',
+        nextAt: next?.at ?? nextFajr,
+      ));
+    }
+    return out;
+  }
+
   static Map<String, Reminder> settingsFrom(SharedPreferences prefs, String kind) {
     final out = <String, Reminder>{};
     for (final name in const ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء']) {
@@ -107,13 +167,20 @@ class PrayerAlarms {
         AndroidFlutterLocalNotificationsPlugin>();
     await android?.createNotificationChannel(
       const AndroidNotificationChannel(
-        _channelId,
+        _reminderChannelId,
         'تذكير الصلاة',
         description: 'تنبيه قبل الأذان وتنبيه الإقامة.',
         importance: Importance.high,
       ),
     );
+    await android?.createNotificationChannel(NotificationLook.nextChannel);
+    // The adhan channel carries the sound itself, at alarm volume, so it is
+    // heard with the screen off and the phone locked.
+    await android?.createNotificationChannel(NotificationLook.adhanChannel);
     await android?.requestNotificationsPermission();
+    // Without this the system may slide an alarm by minutes or drop it, which
+    // is what "the adhan did not sound" looks like from the outside.
+    await android?.requestExactAlarmsPermission();
     _ready = true;
   }
 
@@ -123,6 +190,7 @@ class PrayerAlarms {
     required PrayerDay day,
     required SharedPreferences prefs,
     required String tzName,
+    DateTime? nextFajr,
   }) async {
     try {
       await _init();
@@ -131,13 +199,14 @@ class PrayerAlarms {
         preAdhan: settingsFrom(prefs, 'pre'),
         iqama: settingsFrom(prefs, 'iqa'),
       );
+      final location = tz.getLocation(tzName);
+      final now = DateTime.now();
+
       // Clear the slots this feature owns, then place the new ones.
       for (var i = 0; i < day.entries.length; i++) {
         await _plugin.cancel(id: _base + i * 10);
         await _plugin.cancel(id: _base + i * 10 + 1);
       }
-      final location = tz.getLocation(tzName);
-      final now = DateTime.now();
       for (final p in plans) {
         if (!p.at.isAfter(now)) continue;
         await _plugin.zonedSchedule(
@@ -147,7 +216,7 @@ class PrayerAlarms {
           scheduledDate: tz.TZDateTime.from(p.at, location),
           notificationDetails: const NotificationDetails(
             android: AndroidNotificationDetails(
-              _channelId,
+              _reminderChannelId,
               'تذكير الصلاة',
               channelDescription: 'تنبيه قبل الأذان وتنبيه الإقامة.',
               importance: Importance.high,
@@ -155,11 +224,80 @@ class PrayerAlarms {
               category: AndroidNotificationCategory.reminder,
             ),
           ),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         );
       }
+
+      await _schedulePrayerMoments(
+        day: day,
+        prefs: prefs,
+        location: location,
+        now: now,
+        nextFajr: nextFajr,
+      );
     } catch (_) {
       // No notification platform (tests, desktop): the screen still works.
     }
+  }
+
+  /// The adhan and the rollover, both placed at the prayer's own minute.
+  Future<void> _schedulePrayerMoments({
+    required PrayerDay day,
+    required SharedPreferences prefs,
+    required tz.Location location,
+    required DateTime now,
+    DateTime? nextFajr,
+  }) async {
+    final tomorrow =
+        nextFajr ?? day.entries.first.at.add(const Duration(days: 1));
+    final on = <String>{
+      for (final e in day.entries)
+        if (prefs.getBool('adhan.${e.nameAr}.on') ?? true) e.nameAr,
+    };
+    final moments = momentsFor(
+      entries: day.entries,
+      nextFajr: tomorrow,
+      adhanOn: on,
+    );
+    for (final m in moments) {
+      await _plugin.cancel(id: m.id);
+      if (!m.at.isAfter(now)) continue;
+      final when = tz.TZDateTime.from(m.at, location);
+      if (m.adhan) {
+        await _plugin.zonedSchedule(
+          id: m.id,
+          title: 'أذان ${m.prayer}',
+          body: 'حان وقت ${m.prayer}.',
+          scheduledDate: when,
+          notificationDetails: NotificationDetails(
+            android: NotificationLook.adhan(prayerAr: m.prayer),
+          ),
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        );
+      }
+      // One line, always the same id: at each prayer time it is replaced with
+      // the following prayer, counting down to it.
+      await _plugin.zonedSchedule(
+        id: _nextId,
+        title: 'الصلاة القادمة · ${m.nextPrayer}',
+        body: _clock(m.nextAt, location),
+        scheduledDate: when,
+        notificationDetails: NotificationDetails(
+          android: NotificationLook.nextPrayer(
+            prayerAr: m.nextPrayer,
+            timeLabel: _clock(m.nextAt, location),
+            at: m.nextAt,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      );
+    }
+  }
+
+  static String _clock(DateTime at, tz.Location location) {
+    final t = tz.TZDateTime.from(at, location);
+    final h = t.hour.toString().padLeft(2, '0');
+    final m = t.minute.toString().padLeft(2, '0');
+    return '$h:$m';
   }
 }

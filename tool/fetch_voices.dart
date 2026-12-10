@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 Future<void> main(List<String> args) async {
-  final budget = (int.tryParse(args.isEmpty ? '' : args.first) ?? 60) * 1024 * 1024;
+  final budget = (int.tryParse(args.isEmpty ? '' : args.first) ?? 95) * 1024 * 1024;
   final index = jsonDecode(File('assets/data/muezzins.json').readAsStringSync())
       as Map<String, dynamic>;
   final voices = (index['voices'] as List).cast<Map<String, dynamic>>();
@@ -17,11 +17,21 @@ Future<void> main(List<String> args) async {
   final client = HttpClient();
   var used = 0;
 
-  // Fajr first, then the rest in index order: the Fajr list is the shortest
-  // and the one that looks broken fastest when it is empty offline.
+  // The voices the owner named by name come first, then Fajr, then the rest in
+  // index order: the list he asked for must never be the part a budget cut
+  // takes away.
+  const named = <String>[
+    'nasr-qatami',
+    'yasser-dosari',
+    'hamad-daghriri',
+    'abdulbasit',
+    'makkah-haram',
+  ];
+  bool isNamed(Map<String, dynamic> v) => named.contains(v['id']);
   final ordered = <Map<String, dynamic>>[
-    ...voices.where((v) => v['fajr'] == true),
-    ...voices.where((v) => v['fajr'] != true),
+    ...voices.where(isNamed),
+    ...voices.where((v) => !isNamed(v) && v['fajr'] == true),
+    ...voices.where((v) => !isNamed(v) && v['fajr'] != true),
   ];
 
   try {
@@ -34,6 +44,12 @@ Future<void> main(List<String> args) async {
       if (!file.existsSync()) {
         try {
           final req = await client.getUrl(Uri.parse(v['url'] as String));
+          // Some hosts only serve the file to a request that names the page it
+          // belongs to; without it they answer with an HTML error page.
+          final referer = v['referer'];
+          if (referer is String && referer.isNotEmpty) {
+            req.headers.set(HttpHeaders.refererHeader, referer);
+          }
           final res = await req.close();
           if (res.statusCode >= 400) {
             stdout.writeln('skip $id: HTTP ${res.statusCode}');
@@ -63,9 +79,35 @@ Future<void> main(List<String> args) async {
   // The قيام الليل ayah, recited by المنشاوي. Small enough to always bundle;
   // it is what the nightly reminder opens.
   const qiyam = <String, String>{
-    'qiyam-32-16': 'https://everyayah.com/data/Minshawy_Murattal_128kbps/032016.mp3',
-    'qiyam-32-17': 'https://everyayah.com/data/Minshawy_Murattal_128kbps/032017.mp3',
+    'qiyam-25-64':
+        'https://everyayah.com/data/Minshawy_Murattal_128kbps/025064.mp3',
   };
+  // Sunrise is not a prayer and has no adhan: it gets a natural sound. The
+  // birds are bundled because that is the one every phone should have even
+  // with no network; the second sound is fetched on first pick in the app.
+  const sunrise = <String, String>{
+    'sunrise-birds':
+        'https://archive.org/download/NightingaleSongMay2012/NightingaleMay12.mp3',
+  };
+  final client3 = HttpClient();
+  for (final e in sunrise.entries) {
+    final f = File('${out.path}/${e.key}.mp3');
+    if (f.existsSync() && f.lengthSync() > 100000) continue;
+    try {
+      final req = await client3.getUrl(Uri.parse(e.value));
+      final res = await req.close();
+      if (res.statusCode >= 400) {
+        stdout.writeln('skip ${e.key}: HTTP ${res.statusCode}');
+        continue;
+      }
+      await res.pipe(f.openWrite());
+      stdout.writeln('bundled ${e.key} (${(f.lengthSync() / 1048576).toStringAsFixed(1)} MB)');
+    } catch (err) {
+      stdout.writeln('skip ${e.key}: $err');
+    }
+  }
+  client3.close(force: true);
+
   // A fresh client: the one above is closed in the finally block.
   final client2 = HttpClient();
   for (final e in qiyam.entries) {

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/tokens.dart';
 import '../../data/adhan_player.dart';
+import '../../data/adhan_settings.dart';
 import '../../data/muezzins.dart';
 import '../../data/prayer_alarms.dart';
 import '../../widgets/primitives.dart';
@@ -43,7 +44,8 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
   Future<void> _load() async {
     final voices = await MuezzinIndex.load();
     final prefs = await SharedPreferences.getInstance();
-    final id = prefs.getString(_key) ?? prefs.getString('muezzin') ?? (voices.isEmpty ? '' : voices.first.id);
+    await AdhanSettings.migrate(prefs, voices);
+    final id = AdhanSettings.voiceId(prefs, widget.prayerNameAr, voices);
     if (!mounted) return;
     setState(() {
       _voice = MuezzinIndex.byId(id) ?? (voices.isEmpty ? null : voices.first);
@@ -115,7 +117,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
     );
     if (id == null || !mounted) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, id);
+    await AdhanSettings.setVoice(prefs, widget.prayerNameAr, id);
     setState(() {
       _voice = MuezzinIndex.byId(id) ?? _voice;
       _note = null;

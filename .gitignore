@@ -69,3 +69,7 @@ android/local.properties
 # Fetched at build time, never committed
 assets/audio/*.mp3
 assets/data/bundled.json
+
+# Copied from the fetched voices at build time; never committed.
+android/app/src/main/res/raw/adhan.mp3
+android/app/src/main/res/drawable/ic_notification.png

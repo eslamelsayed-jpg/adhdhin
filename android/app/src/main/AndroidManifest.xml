@@ -9,6 +9,16 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- Reminders must survive a restart; the plugin re-registers them. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- The adhan must sound at the exact minute, not minutes later: an
+         inexact alarm is what "nothing played at Asr" looks like. USE_EXACT_ALARM
+         is for alarm-clock apps and is granted at install on Android 13+;
+         SCHEDULE_EXACT_ALARM covers Android 12, where the user grants it. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <!-- The adhan notification comes up over the lock screen. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <!-- Keeps the alarm audible through Doze. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 

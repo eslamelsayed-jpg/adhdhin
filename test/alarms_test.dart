@@ -75,4 +75,69 @@ void main() {
     expect(plans, hasLength(4));
     expect(plans.map((p) => p.id).toSet(), hasLength(4));
   });
+
+  group('what has to happen at each prayer time', () {
+    final base = DateTime(2026, 12, 10, 5, 7);
+    final entries = <PrayerEntry>[
+      PrayerEntry('الفجر', base),
+      PrayerEntry('الشروق', base.add(const Duration(minutes: 92))),
+      PrayerEntry('الظهر', base.add(const Duration(hours: 6))),
+      PrayerEntry('العصر', base.add(const Duration(hours: 9))),
+      PrayerEntry('المغرب', base.add(const Duration(hours: 12))),
+      PrayerEntry('العشاء', base.add(const Duration(hours: 14))),
+    ];
+    final nextFajr = base.add(const Duration(days: 1));
+
+    test('every prayer gets one moment, and sunrise never gets an adhan', () {
+      final moments = PrayerAlarms.momentsFor(
+        entries: entries,
+        nextFajr: nextFajr,
+        adhanOn: {'الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'},
+      );
+      expect(moments.length, entries.length);
+      expect(moments[1].prayer, 'الشروق');
+      expect(moments[1].adhan, isFalse);
+      expect(moments[0].adhan, isTrue);
+    });
+
+    test('a prayer the user silenced gets no adhan', () {
+      final moments = PrayerAlarms.momentsFor(
+        entries: entries,
+        nextFajr: nextFajr,
+        adhanOn: {'الفجر'},
+      );
+      expect(moments[0].adhan, isTrue);
+      expect(moments[2].adhan, isFalse);
+    });
+
+    test('the rollover names the next prayer from the same table', () {
+      final moments = PrayerAlarms.momentsFor(
+        entries: entries,
+        nextFajr: nextFajr,
+        adhanOn: const <String>{},
+      );
+      expect(moments[3].prayer, 'العصر');
+      expect(moments[3].nextPrayer, 'المغرب');
+      expect(moments[3].nextAt, entries[4].at);
+      // Past Isha the next call is tomorrow's Fajr, not a negative count.
+      expect(moments.last.nextPrayer, 'الفجر');
+      expect(moments.last.nextAt, nextFajr);
+      expect(moments.last.nextAt.isAfter(moments.last.at), isTrue);
+    });
+
+    test('ids are unique and stable', () {
+      final a = PrayerAlarms.momentsFor(
+        entries: entries,
+        nextFajr: nextFajr,
+        adhanOn: const <String>{},
+      );
+      final b = PrayerAlarms.momentsFor(
+        entries: entries,
+        nextFajr: nextFajr,
+        adhanOn: {'الفجر'},
+      );
+      expect(a.map((m) => m.id).toSet().length, a.length);
+      expect(a.map((m) => m.id).toList(), b.map((m) => m.id).toList());
+    });
+  });
 }

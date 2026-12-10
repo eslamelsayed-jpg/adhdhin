@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
+import '../../data/adhan_settings.dart';
+import '../sunrise/sunrise_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -110,8 +113,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final place = _place;
     final prefs = _prefs;
     if (day == null || place == null || prefs == null) return;
-    await PrayerAlarms.instance
-        .schedule(day: day, prefs: prefs, tzName: place.tz);
+    // Tomorrow's Fajr comes from the same engine as today's table, so the
+    // last rollover of the day points at a time the screen would also show.
+    final tomorrow = PrayerEngine.forPlace(
+      place,
+      onDate: day.day.add(const Duration(days: 1)),
+    );
+    await PrayerAlarms.instance.schedule(
+      day: day,
+      prefs: prefs,
+      tzName: place.tz,
+      nextFajr: tomorrow.entries.first.at,
+    );
   }
 
   /// Posts the ongoing "next prayer" line, and re-posts only when the prayer
@@ -211,9 +224,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return GestureDetector(
       key: Key('prayer-${e.nameAr}'),
       behavior: HitTestBehavior.opaque,
+      // Sunrise has no adhan and no muezzin: it opens its own screen, where
+      // the only choice is a natural sound.
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => PrayerAdhanScreen(prayerNameAr: e.nameAr),
+          builder: (_) => e.nameAr == AdhanSettings.sunrise
+              ? const SunriseScreen()
+              : PrayerAdhanScreen(prayerNameAr: e.nameAr),
         ),
       ),
       child: Padding(

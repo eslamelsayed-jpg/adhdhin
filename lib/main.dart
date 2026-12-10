@@ -2,12 +2,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/tokens.dart';
+import 'data/adhan_settings.dart';
+import 'data/muezzins.dart';
 import 'data/prayer_engine.dart';
 import 'features/splash/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   PrayerEngine.init();
+  // Settle each prayer's own muezzin before any screen reads one.
+  final prefs = await SharedPreferences.getInstance();
+  final voices = await MuezzinIndex.load();
+  await AdhanSettings.migrate(prefs, voices);
   runApp(const AdhdhinApp());
 }
 

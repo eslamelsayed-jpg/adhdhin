@@ -27,7 +27,17 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - name: Fetch the bundled voices
-        run: dart run tool/fetch_voices.dart 60
+        run: dart run tool/fetch_voices.dart 95
+      # The adhan the notification plays has to be an Android raw resource:
+      # a notification can only sound a file that is inside the APK. The
+      # recording is never committed, so it is copied here from the voices the
+      # step above fetched.
+      - name: Put the adhan and the icon where Android can use them
+        run: |
+          mkdir -p android/app/src/main/res/raw android/app/src/main/res/drawable
+          cp assets/audio/makkah-haram.mp3 android/app/src/main/res/raw/adhan.mp3
+          cp assets/branding/app_icon_square.png android/app/src/main/res/drawable/ic_notification.png
+          ls -l android/app/src/main/res/raw/adhan.mp3 android/app/src/main/res/drawable/ic_notification.png
       - run: flutter build apk --release --target-platform android-arm64
       - name: Size report
         run: |

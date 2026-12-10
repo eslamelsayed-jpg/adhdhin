@@ -68,8 +68,11 @@ class _MuezzinScreenState extends State<MuezzinScreen> {
   }
 
   Future<void> _tap(Muezzin m) async {
+    // In picker mode the caller owns the choice: it belongs to the prayer that
+    // opened the list, and writing the old global key here is exactly what made
+    // one prayer's choice change the others.
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('muezzin', m.id);
+    if (!widget.picker) await prefs.setString('muezzin', m.id);
     if (!mounted) return;
     setState(() => _selected = m.id);
     final ok = await AdhanPlayer.instance.play(m);
