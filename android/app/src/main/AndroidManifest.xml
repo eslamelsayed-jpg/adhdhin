@@ -54,6 +54,18 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- The shade card is posted by our own layout, and this alarm moves it
+             to the following prayer at each prayer time, and puts it back after
+             a restart. -->
+        <receiver
+            android:name=".PrayerCardReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="app.islam.adhdhin.CARD_TICK"/>
+            </intent-filter>
+        </receiver>
         <receiver
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
             android:exported="false">

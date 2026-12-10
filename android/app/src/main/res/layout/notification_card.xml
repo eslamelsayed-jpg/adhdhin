@@ -1,85 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The ongoing notification's own layout, not Android's template.
+  The ongoing next-prayer card, drawn by Android from this layout rather than
+  from its own template, so it is our green card and not a white system card.
 
-  Layout direction is rtl on purpose: this is an Arabic app, so the row starts
-  on the right. The icon therefore sits at the start (right) and the countdown
-  at the end (left). Every text line is single-line with an ellipsis so a
-  narrow screen shortens a line instead of cutting the card.
-
-  The countdown is a Chronometer: Android's notification process ticks it from
-  the base time handed to it, so it keeps counting with the app closed.
+  Direction is rtl: this is an Arabic app, so the text column starts on the
+  right and the ornament sits at the end, on the left. Every line is single
+  line with an ellipsis, so a narrow screen shortens a line instead of cutting
+  the card. The countdown is a Chronometer, ticked by the notification process
+  from the base time the app hands over, so it keeps counting with the app
+  closed.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layoutDirection="rtl"
     android:background="@drawable/notification_card_bg"
-    android:paddingStart="12dp"
-    android:paddingEnd="14dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="11dp"
+    android:paddingBottom="11dp"
     android:gravity="center_vertical"
     android:orientation="horizontal">
-
-    <ImageView
-        android:id="@+id/card_icon"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:contentDescription="@string/app_name"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_notification" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="10dp"
         android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/card_app"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#8FB39C"
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/card_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            />
-
-        <TextView
-            android:id="@+id/card_sub"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="#A9CBB7"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
-
-        <Chronometer
-            android:id="@+id/card_chrono"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="#D9B66A"
             android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/card_remaining"
+            android:id="@+id/card_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#D9B66A"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/card_muezzin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#A9CBB7"
+            android:textSize="11sp" />
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/card_remaining"
-            android:textColor="#8FB39C"
-            android:textSize="10sp" />
+            android:layout_marginTop="3dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Chronometer
+                android:id="@+id/card_chrono"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#D9B66A"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/card_remaining"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="@string/card_remaining"
+                android:textColor="#8FB39C"
+                android:textSize="10sp" />
+        </LinearLayout>
     </LinearLayout>
+
+    <ImageView
+        android:id="@+id/card_icon"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_marginEnd="8dp"
+        android:contentDescription="@string/app_name"
+        android:scaleType="fitCenter"
+        android:src="@drawable/notification_ornament" />
 </LinearLayout>

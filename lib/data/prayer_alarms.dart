@@ -9,6 +9,7 @@ import 'adhan_settings.dart';
 import 'after_adhan.dart';
 import 'muezzins.dart';
 import 'notification_look.dart';
+import 'prayer_card.dart';
 import 'prayer_engine.dart';
 
 /// One reminder the phone should raise, worked out before anything is
@@ -426,23 +427,29 @@ class PrayerAlarms {
           );
         }
       }
-      // One line, always the same id: at each prayer time it is replaced with
-      // the following prayer, counting down to it.
-      await _plugin.zonedSchedule(
-        id: _nextId,
-        title: 'الصلاة القادمة · ${m.nextPrayer}',
-        body: _clock(m.nextAt, location),
-        scheduledDate: when,
-        notificationDetails: NotificationDetails(
-          android: NotificationLook.nextPrayer(
-            prayerAr: m.nextPrayer,
-            timeLabel: _clock(m.nextAt, location),
-            at: m.nextAt,
-          ),
-        ),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      );
     }
+    // The shade card is Android's own layout now (NotificationLook.nextPrayer
+    // cannot draw a green card), so it is posted by the Android side from a
+    // queue of coming prayers, and Android moves it at each prayer time. The
+    // old template line is cancelled so the two can never both be up.
+    await _plugin.cancel(id: _nextId);
+    final queue = <PrayerCardEntry>[
+      for (final m in moments)
+        if (m.prayer != 'الشروق')
+          PrayerCardEntry(
+            prayer: m.prayer,
+            timeLabel: _clock(m.at, location),
+            muezzin: MuezzinIndex.byId(m.voiceId)?.nameAr ?? '',
+            at: m.at,
+          ),
+      PrayerCardEntry(
+        prayer: 'الفجر',
+        timeLabel: _clock(tomorrow, location),
+        muezzin: '',
+        at: tomorrow,
+      ),
+    ];
+    await PrayerCard.sync(queue);
   }
 
   /// How long the recording that will play actually runs, in seconds, so the

@@ -26,6 +26,11 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      # The shade card's rollover rule, on the JVM: the boundary cases he named,
+      # including an alarm that arrives minutes late.
+      - name: Test the card rollover rule
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --no-daemon
       - name: Fetch the bundled voices
         run: dart run tool/fetch_voices.dart 250
       # The adhan the notification plays has to be an Android raw resource:

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The ornament beside the card's text: a mihrab with a crescent in its opening,
+  drawn as a thin line and kept faint so it reads as a watermark behind the
+  text rather than as a second icon.
+
+  No star and no polygon: he read an eight-point star as the other symbol and
+  asked for it gone, so the ornament is the app's own mihrab, not the geometric
+  star the reference card uses.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <!-- Arch, drawn as a stroked path so it stays a line at any density. -->
+    <path
+        android:strokeColor="#66A9CBB7"
+        android:strokeWidth="1.6"
+        android:fillColor="#00000000"
+        android:pathData="M18,60 L18,30 C18,20 26,13 36,13 C46,13 54,20 54,30 L54,60" />
+    <path
+        android:strokeColor="#66A9CBB7"
+        android:strokeWidth="1.6"
+        android:fillColor="#00000000"
+        android:pathData="M14,60 L58,60" />
+    <!-- The crescent, the app's own mark, inside the niche. -->
+    <path
+        android:fillColor="#59D9B66A"
+        android:fillType="evenOdd"
+        android:pathData="M36,36 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z M40.5,34.7 m-8.6,0 a8.6,8.6 0 1,0 17.2,0 a8.6,8.6 0 1,0 -17.2,0 Z" />
+</vector>

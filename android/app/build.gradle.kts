@@ -43,6 +43,9 @@ android {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // The rollover rule is a plain Kotlin object so it can be tested on the JVM,
+    // without a device, at the exact boundary the owner is afraid of.
+    testImplementation("junit:junit:4.13.2")
 }
 
 kotlin {
