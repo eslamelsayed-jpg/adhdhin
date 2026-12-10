@@ -1,8 +1,12 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'adhan_settings.dart';
+import 'after_adhan.dart';
 import 'muezzins.dart';
 import 'notification_look.dart';
 import 'prayer_engine.dart';
@@ -15,6 +19,8 @@ class AlarmPlan {
     required this.at,
     required this.title,
     required this.body,
+    this.kind = AlarmKind.reminder,
+    this.voiceId,
   });
 
   final int id;
@@ -22,9 +28,18 @@ class AlarmPlan {
   final String title;
   final String body;
 
+  /// Which sound the alert carries: a plain reminder, or the iqama call.
+  final AlarmKind kind;
+
+  /// The iqama voice, when [kind] is [AlarmKind.iqama].
+  final String? voiceId;
+
   @override
   String toString() => '$id @ $at: $title';
 }
+
+/// What an alert sounds like. The iqama is a call of its own, not a reminder.
+enum AlarmKind { reminder, iqama }
 
 /// One prayer time and what has to happen at it: the adhan, and the shade
 /// line that names the prayer after it.
@@ -101,6 +116,7 @@ class PrayerAlarms {
     required List<PrayerEntry> entries,
     required Map<String, Reminder> preAdhan,
     required Map<String, Reminder> iqama,
+    String iqamaVoiceId = 'iqama-makkah',
   }) {
     final plans = <AlarmPlan>[];
     for (var i = 0; i < entries.length; i++) {
@@ -121,6 +137,8 @@ class PrayerAlarms {
           at: e.at.add(Duration(minutes: iqa.minutes)),
           title: 'الإقامة · ${e.nameAr}',
           body: 'أقيمت صلاة ${e.nameAr}.',
+          kind: AlarmKind.iqama,
+          voiceId: iqamaVoiceId,
         ));
       }
     }
@@ -188,6 +206,7 @@ class PrayerAlarms {
     // The adhan channel carries the sound itself, at alarm volume, so it is
     // heard with the screen off and the phone locked.
     await android?.createNotificationChannel(NotificationLook.adhanChannel);
+    await android?.createNotificationChannel(NotificationLook.duaChannel());
     // One channel per bundled voice: Android keeps the sound a channel was
     // created with, so the only way a prayer can sound its own muezzin is a
     // channel of its own for each voice.
@@ -223,6 +242,7 @@ class PrayerAlarms {
         entries: day.entries,
         preAdhan: settingsFrom(prefs, 'pre'),
         iqama: settingsFrom(prefs, 'iqa'),
+        iqamaVoiceId: AfterAdhan.iqamaVoiceId(prefs),
       );
       final location = tz.getLocation(tzName);
       final now = DateTime.now();
@@ -239,16 +259,23 @@ class PrayerAlarms {
           title: p.title,
           body: p.body,
           scheduledDate: tz.TZDateTime.from(p.at, location),
-          notificationDetails: const NotificationDetails(
-            android: AndroidNotificationDetails(
-              _reminderChannelId,
-              'تذكير الصلاة',
-              channelDescription: 'تنبيه قبل الأذان وتنبيه الإقامة.',
-              importance: Importance.high,
-              priority: Priority.high,
-              category: AndroidNotificationCategory.reminder,
-            ),
-          ),
+          notificationDetails: p.kind == AlarmKind.iqama
+              ? NotificationDetails(
+                  android: NotificationLook.iqama(
+                    prayerAr: p.title.replaceAll('الإقامة · ', ''),
+                    voiceId: p.voiceId ?? 'iqama-makkah',
+                  ),
+                )
+              : const NotificationDetails(
+                  android: AndroidNotificationDetails(
+                    _reminderChannelId,
+                    'تذكير الصلاة',
+                    channelDescription: 'تنبيه قبل الأذان وتنبيه الإقامة.',
+                    importance: Importance.high,
+                    priority: Priority.high,
+                    category: AndroidNotificationCategory.reminder,
+                  ),
+                ),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         );
       }
@@ -285,8 +312,12 @@ class PrayerAlarms {
       adhanOn: on,
       voiceByPrayer: await _bundledVoicesFor(day.entries, prefs),
     );
-    for (final m in moments) {
+    final duaOn = AfterAdhan.duaOn(prefs);
+    final gap = AfterAdhan.duaGapSeconds(prefs);
+    for (var i = 0; i < moments.length; i++) {
+      final m = moments[i];
       await _plugin.cancel(id: m.id);
+      await _plugin.cancel(id: _base + 700 + i);
       if (!m.at.isAfter(now)) continue;
       final when = tz.TZDateTime.from(m.at, location);
       if (m.adhan) {
@@ -303,6 +334,29 @@ class PrayerAlarms {
           ),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         );
+      }
+      // The du'a, when he wants it: it starts only after the adhan has ended,
+      // plus the quiet gap he chose. The adhan's own length comes from the file
+      // that will actually play, so the two can never overlap.
+      if (duaOn && m.adhan) {
+        final seconds = await _adhanSeconds(m.voiceId);
+        final at = AfterAdhan.duaAt(
+          adhanStart: m.at,
+          adhanLength: Duration(seconds: seconds),
+          gapSeconds: gap,
+        );
+        if (at.isAfter(now)) {
+          await _plugin.zonedSchedule(
+            id: _base + 700 + i,
+            title: 'دعاء بعد الأذان',
+            body: 'الدعاء بعد أذان ${m.prayer}.',
+            scheduledDate: tz.TZDateTime.from(at, location),
+            notificationDetails: NotificationDetails(
+              android: NotificationLook.dua(prayerAr: m.prayer),
+            ),
+            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          );
+        }
       }
       // One line, always the same id: at each prayer time it is replaced with
       // the following prayer, counting down to it.
@@ -321,6 +375,24 @@ class PrayerAlarms {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
     }
+  }
+
+  /// How long the recording that will play actually runs, in seconds, so the
+  /// du'a can start after it rather than on top of it. The build measures every
+  /// bundled file; a voice with no measurement falls back to three minutes.
+  static Map<String, int> _seconds = const <String, int>{};
+
+  static Future<int> _adhanSeconds(String? voiceId) async {
+    if (_seconds.isEmpty) {
+      try {
+        final raw = await rootBundle.loadString('assets/data/durations.json');
+        _seconds = (jsonDecode(raw) as Map)
+            .map((k, v) => MapEntry<String, int>('$k', (v as num).round()));
+      } catch (_) {
+        // No table in this build: the fallback below stands.
+      }
+    }
+    return _seconds[voiceId ?? ''] ?? 180;
   }
 
   /// Each prayer's own muezzin, kept only when that voice ships inside the

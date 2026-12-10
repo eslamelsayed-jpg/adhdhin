@@ -53,6 +53,85 @@ class NotificationLook {
         enableVibration: true,
       );
 
+  // The du'a after the adhan and the iqama call carry their own sound, so each
+  // needs a channel of its own for the same reason the voices do.
+  static const String duaChannelId = 'dua_after_adhan_v1';
+  static const String iqamaChannelId = 'iqama_call_v1';
+
+  static AndroidNotificationChannel duaChannel() => const AndroidNotificationChannel(
+        duaChannelId,
+        'الدعاء بعد الأذان',
+        description: 'الدعاء بعد انتهاء الأذان.',
+        importance: Importance.max,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound('dua'),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        enableVibration: false,
+      );
+
+  static String iqamaResourceFor(String voiceId) =>
+      'iqama_${voiceId.replaceAll('-', '_')}';
+
+  static AndroidNotificationChannel iqamaChannelFor(String voiceId) =>
+      AndroidNotificationChannel(
+        '${iqamaChannelId}_${voiceId.replaceAll('-', '_')}',
+        'الإقامة',
+        description: 'نداء الإقامة في وقتها.',
+        importance: Importance.max,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(iqamaResourceFor(voiceId)),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        enableVibration: true,
+      );
+
+  static AndroidNotificationDetails dua({required String prayerAr}) =>
+      AndroidNotificationDetails(
+        duaChannelId,
+        'الدعاء بعد الأذان',
+        channelDescription: 'الدعاء بعد انتهاء الأذان.',
+        importance: Importance.max,
+        priority: Priority.max,
+        color: accent,
+        colorized: true,
+        largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+        category: AndroidNotificationCategory.alarm,
+        autoCancel: true,
+        playSound: true,
+        sound: const RawResourceAndroidNotificationSound('dua'),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        enableVibration: false,
+        styleInformation: BigTextStyleInformation(
+          'الدعاء بعد أذان $prayerAr.',
+          contentTitle: 'دعاء بعد الأذان',
+        ),
+      );
+
+  static AndroidNotificationDetails iqama({
+    required String prayerAr,
+    required String voiceId,
+  }) =>
+      AndroidNotificationDetails(
+        '${iqamaChannelId}_${voiceId.replaceAll('-', '_')}',
+        'الإقامة',
+        channelDescription: 'نداء الإقامة في وقتها.',
+        importance: Importance.max,
+        priority: Priority.max,
+        color: accent,
+        colorized: true,
+        largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+        category: AndroidNotificationCategory.alarm,
+        fullScreenIntent: true,
+        autoCancel: true,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(iqamaResourceFor(voiceId)),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        enableVibration: true,
+        styleInformation: BigTextStyleInformation(
+          'أقيمت صلاة $prayerAr.',
+          contentTitle: 'الإقامة · $prayerAr',
+        ),
+      );
+
   static const AndroidNotificationChannel adhanChannel = AndroidNotificationChannel(
     adhanChannelId,
     adhanChannelName,
