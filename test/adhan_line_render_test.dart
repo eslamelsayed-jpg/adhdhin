@@ -32,7 +32,12 @@ Future<void> _fonts() async {
 
 /// The live line: gold, with light behind it and a soft dark lift underneath,
 /// so it sits in the screen rather than on it. No outline, no emboss.
-Widget _liveLine(String text, {String family = 'Nastaliq', double size = 34}) {
+Widget _liveLine(String text, {String family = 'Nastaliq', double size = 46}) {
+  // Depth kept to what survives at this size in Nastaliq: the gold bloom that
+  // puts the line in its own light, a tighter one, and a soft dark contact
+  // shadow under the strokes. A gradient fill with a specular highlight was
+  // tried and pulled back - at 46sp in Nastaliq it left a pale patch under the
+  // letters where the mask and the shadow met, and that reads as damage.
   return Text(
     text,
     textAlign: TextAlign.center,
@@ -43,12 +48,12 @@ Widget _liveLine(String text, {String family = 'Nastaliq', double size = 34}) {
       height: 1.7,
       color: T.gold,
       shadows: <Shadow>[
-        Shadow(color: T.gold.withValues(alpha: 0.55), blurRadius: 26),
-        Shadow(color: T.gold.withValues(alpha: 0.30), blurRadius: 8),
+        Shadow(color: T.gold.withValues(alpha: 0.60), blurRadius: 30),
+        Shadow(color: T.gold.withValues(alpha: 0.28), blurRadius: 10),
         Shadow(
-          color: Colors.black.withValues(alpha: 0.50),
-          blurRadius: 7,
-          offset: const Offset(0, 3),
+          color: Colors.black.withValues(alpha: 0.55),
+          blurRadius: 5,
+          offset: const Offset(0, 2),
         ),
       ],
     ),
