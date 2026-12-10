@@ -27,6 +27,7 @@ class Permissions {
       );
       _inited = true;
     }
+
     return _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
   }
@@ -66,6 +67,16 @@ class Permissions {
     }
   }
 
+  /// Sends the owner to the Android 14 screen that allows the adhan to come up
+  /// over the lock. Refusing it costs the screen, never the sound.
+  static Future<void> requestFullScreen() async {
+    try {
+      await _native.invokeMethod<bool>('requestFullScreen');
+    } catch (_) {
+      // Nothing to open on this phone; the line keeps saying what is missing.
+    }
+  }
+
   /// Opens the battery dialog. Android answers on its own screen, so the answer
   /// is read afterwards rather than returned here.
   static Future<void> requestBattery() async {
@@ -83,6 +94,7 @@ class Permissions {
     final notifications = s['notifications'] ?? false;
     final exact = s['exactAlarm'] ?? true;
     final battery = s['battery'] ?? false;
+    final fullScreen = s['fullScreen'] ?? true;
     if (!notifications) {
       return 'الإشعارات غير مسموحة: لن يظهر الأذان ولن يصدر الصوت.';
     }
@@ -92,6 +104,32 @@ class Permissions {
     if (!battery) {
       return 'التطبيق غير مستثنى من توفير الطاقة: قد يتأخر الأذان أو لا يصدر.';
     }
+    // Last, because it costs the least: the sound and the notification still
+    // arrive, only the screen over the lock does not.
+    if (!fullScreen) {
+      return 'الشاشة فوق القفل غير مسموحة: سيصل الأذان بالصوت والإشعار، لكن الشاشة لن تظهر.';
+    }
     return null;
+  }
+}
+
+/// The single line the app shows when the adhan will not arrive as it should.
+///
+/// Two different failures reach the same place: something the owner declined,
+/// and an attempt to arm the alarms that threw. Both are shown in one line
+/// rather than two, because a second warning is the one people stop reading.
+class AlarmStatus {
+  AlarmStatus._();
+
+  /// The line for the current state, or null when nothing is wrong.
+  ///
+  /// [failedToArm] wins over a missing permission: an arming failure means the
+  /// alarms are not set at all, which is worse than a permission that will only
+  /// delay them.
+  static String? line({required bool failedToArm, required Map<String, bool> state}) {
+    if (failedToArm) {
+      return 'لم يُضبط منبّه الأذان في آخر محاولة: اضبط ما يطلبه التطبيق ثم أعد فتحه.';
+    }
+    return Permissions.problemFrom(state);
   }
 }

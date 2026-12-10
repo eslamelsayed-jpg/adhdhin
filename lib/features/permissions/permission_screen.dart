@@ -44,6 +44,9 @@ class _PermissionScreenState extends State<PermissionScreen> {
     if (!(_state['battery'] ?? false)) {
       await Permissions.requestBattery();
     }
+    if (!(_state['fullScreen'] ?? true)) {
+      await Permissions.requestFullScreen();
+    }
     // The system screens answer on their own time; what is granted is read back
     // rather than assumed.
     await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -101,6 +104,12 @@ class _PermissionScreenState extends State<PermissionScreen> {
                 title: 'الاستثناء من توفير الطاقة',
                 body: 'به لا يؤجّل الهاتف الأذان وهو نائم.',
                 ok: _state['battery'] ?? false,
+              ),
+              _Row(
+                title: 'شاشة الأذان فوق القفل',
+                body: 'بها تظهر شاشة الأذان والهاتف مقفل. لو رفضتها، يصل الصوت '
+                    'والإشعار كما هما.',
+                ok: _state['fullScreen'] ?? true,
               ),
               const Spacer(),
               if (problem != null) ...[

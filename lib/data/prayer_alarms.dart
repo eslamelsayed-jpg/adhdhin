@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'adhan_settings.dart';
 import 'after_adhan.dart';
 import 'muezzins.dart';
+import 'adhan_arrival.dart';
 import 'notification_look.dart';
 import 'places.dart';
 import 'prayer_card.dart';
@@ -247,7 +248,19 @@ class PrayerAlarms {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@drawable/ic_stat_adhan'),
       ),
+      // A tap on the adhan while the app is open, and a tap that starts it from
+      // cold, both have to reach the same screen.
+      onDidReceiveNotificationResponse: (response) {
+        AdhanArrival.raise(AdhanCall.decode(response.payload));
+      },
+      onDidReceiveBackgroundNotificationResponse: adhanTappedInBackground,
     );
+    // Opened by the adhan's full-screen intent: the activity is up but the
+    // screen the owner sees would otherwise be the home screen.
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp == true) {
+      AdhanArrival.raise(AdhanCall.decode(launch?.notificationResponse?.payload));
+    }
     final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -496,9 +509,16 @@ class PrayerAlarms {
             android: NotificationLook.adhan(
               prayerAr: m.prayer,
               voiceId: m.voiceId,
+              notificationId: m.id + idShift,
             ),
           ),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          // The payload is how the screen knows it was opened for an adhan,
+          // which prayer, and which notification to cancel when he stops it.
+          payload: AdhanCall.encode(
+            notificationId: m.id + idShift,
+            prayerAr: m.prayer,
+          ),
         );
       }
       // The du'a, when he wants it: it starts only after the adhan has ended,

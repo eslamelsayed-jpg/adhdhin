@@ -5,7 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/tokens.dart';
 import '../../core/version.dart';
+import '../../data/permissions.dart';
 import '../../data/place_store.dart';
+import '../../data/prayer_alarms.dart';
 import '../../data/places.dart';
 import '../../data/prayer_engine.dart';
 import '../../widgets/primitives.dart';
@@ -26,6 +28,9 @@ class MoreScreen extends StatefulWidget {
 class _MoreScreenState extends State<MoreScreen> {
   Place? _place;
   bool _auto = true;
+
+  /// The one line that says the adhan will not arrive as it should, or null.
+  String? _alarmLine;
 
   @override
   void initState() {
@@ -48,8 +53,15 @@ class _MoreScreenState extends State<MoreScreen> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    final state = await Permissions.state();
     if (!mounted) return;
-    setState(() => _auto = prefs.getBool('auto') ?? true);
+    setState(() {
+      _auto = prefs.getBool('auto') ?? true;
+      _alarmLine = AlarmStatus.line(
+        failedToArm: PrayerAlarms.failedToArm(prefs),
+        state: state,
+      );
+    });
   }
 
   Future<void> _pickPlace() async {
@@ -118,7 +130,11 @@ class _MoreScreenState extends State<MoreScreen> {
             _row(
               icon: Icons.notifications_active_outlined,
               title: 'الأذان والإشعارات',
-              subtitle: 'التنبيه يحتاج إذنًا من النظام حتى يصل والتطبيق مغلق',
+              // When something is wrong this row says what, in one line, every
+              // time the settings are opened - a refused permission must not be
+              // something the owner has to remember.
+              subtitle: _alarmLine ??
+                  'التنبيه يحتاج إذنًا من النظام حتى يصل والتطبيق مغلق',
               onTap: () => _explain(
                 context,
                 'الأذان والإشعارات',

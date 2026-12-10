@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
 import 'package:material_ui/material_ui.dart' show Color;
 
 /// How the app's notifications look, in one place.
@@ -268,6 +269,7 @@ class NotificationLook {
   static AndroidNotificationDetails adhan({
     required String prayerAr,
     String? voiceId,
+    int? notificationId,
   }) {
     final bundled = voiceId != null && voiceId.isNotEmpty;
     return AndroidNotificationDetails(

@@ -2,6 +2,7 @@ package app.islam.adhdhin
 
 import android.annotation.SuppressLint
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -15,6 +16,34 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    /**
+     * The adhan payload of the notification that started this activity, if one
+     * did. Read straight out of the intent instead of relying on the plugin's
+     * launch details, because the plugin only reports a launch it handled
+     * itself: a full-screen intent that brings an already-running app forward
+     * arrives through onNewIntent, and without this the screen stays on the
+     * home tab - which is exactly the failure the owner reported.
+     */
+    private var adhanPayload: String? = null
+    private var arrivalChannel: MethodChannel? = null
+
+    private fun adhanFrom(intent: Intent?): String? {
+        val extras = intent?.extras ?: return null
+        for (key in extras.keySet()) {
+            val value = extras.get(key)
+            if (value is String && value.startsWith("adhan|")) return value
+        }
+        return null
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val payload = adhanFrom(intent) ?: return
+        adhanPayload = payload
+        // The engine is already running here, so the screen can be asked for
+        // immediately; the Dart side keeps it until a navigator exists.
+        arrivalChannel?.invokeMethod("adhanArrival", payload)
+    }
     /**
      * The adhan screen has to come up over the lock screen with the phone
      * locked and the display off, because that is when a prayer arrives. A
@@ -38,6 +67,7 @@ class MainActivity : FlutterActivity() {
             )
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        adhanPayload = adhanFrom(intent)
     }
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
@@ -81,6 +111,21 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // The adhan that opened this activity, handed to Dart when it asks.
+        arrivalChannel =
+            MethodChannel(engine.dartExecutor.binaryMessenger, "app.islam.adhdhin/arrival")
+                .also { channel ->
+                    channel.setMethodCallHandler { call, result ->
+                        when (call.method) {
+                            "take" -> {
+                                val payload = adhanPayload
+                                adhanPayload = null
+                                result.success(payload)
+                            }
+                            else -> result.notImplemented()
+                        }
+                    }
+                }
         // What the adhan needs from the system, and asking for the one part of
         // it Android will not grant silently.
         MethodChannel(engine.dartExecutor.binaryMessenger, "app.islam.adhdhin/perm")
@@ -89,6 +134,10 @@ class MainActivity : FlutterActivity() {
                     "state" -> result.success(permissionState())
                     "requestBattery" -> {
                         requestBatteryExemption()
+                        result.success(true)
+                    }
+                    "requestFullScreen" -> {
+                        requestFullScreenIntent()
                         result.success(true)
                     }
                     else -> result.notImplemented()
@@ -108,10 +157,21 @@ class MainActivity : FlutterActivity() {
         }
         val battery = (getSystemService(PowerManager::class.java))
             ?.isIgnoringBatteryOptimizations(packageName) ?: false
+        // Android 14 lets the owner refuse a full-screen intent even when the
+        // notification itself is allowed. The adhan still sounds and still
+        // notifies then; only the screen that comes over the lock is gone, and
+        // the app has to be able to say so.
+        val fullScreen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            (getSystemService(NotificationManager::class.java))
+                ?.canUseFullScreenIntent() ?: true
+        } else {
+            true
+        }
         return mapOf(
             "notifications" to notifications,
             "exactAlarm" to exact,
             "battery" to battery,
+            "fullScreen" to fullScreen,
         )
     }
 
@@ -130,6 +190,27 @@ class MainActivity : FlutterActivity() {
             startActivity(intent)
         } catch (e: Exception) {
             startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+    }
+
+    /**
+     * The Android 14 screen where the owner allows the adhan to come up over
+     * the lock. Refusing it costs the screen, never the sound.
+     */
+    private fun requestFullScreenIntent() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+        val nm = getSystemService(NotificationManager::class.java)
+        if (nm?.canUseFullScreenIntent() == true) return
+        val intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+        intent.data = Uri.parse("package:$packageName")
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
+            } catch (_: Exception) {
+                // Nothing left to open; the line in the app still says it.
+            }
         }
     }
 }
