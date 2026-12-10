@@ -7,7 +7,6 @@ import 'dart:convert';
 
 import 'package:adhdhin/data/after_adhan.dart';
 import 'package:adhdhin/features/adhan/prayer_adhan_screen.dart';
-import 'package:adhdhin/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
