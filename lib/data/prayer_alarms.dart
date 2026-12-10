@@ -105,6 +105,10 @@ class PrayerAlarms {
   static const String _reminderChannelId = NotificationLook.reminderChannelId;
   static const int _nextId = 1001;
 
+  /// Set once the ids the shade card has ever used have been swept of cards
+  /// left behind by an older build.
+  static const String _sweptKey = 'shade.swept.v1';
+
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _ready = false;
@@ -458,6 +462,16 @@ class PrayerAlarms {
     // queue of coming prayers, and Android moves it at each prayer time. The
     // old template line is cancelled so the two can never both be up.
     await _plugin.cancel(id: _nextId);
+    // And the leftover: an install that ran a build where the Dart side also
+    // posted the next-prayer line can still have that one sitting in the shade,
+    // because a notification outlives the update that stopped posting it. One
+    // sweep of the ids the shade card has ever used, once per install.
+    if (!(prefs.getBool(_sweptKey) ?? false)) {
+      for (var id = _nextId - 2; id <= _nextId + 2; id++) {
+        await _plugin.cancel(id: id);
+      }
+      await prefs.setBool(_sweptKey, true);
+    }
     final queue = <PrayerCardEntry>[
       for (final m in moments)
         if (m.prayer != 'الشروق')

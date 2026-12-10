@@ -14,7 +14,6 @@ import '../../data/locator.dart';
 import '../../data/hijri_date.dart';
 import '../../data/place_store.dart';
 import '../../data/places.dart';
-import '../../data/next_prayer_notification.dart';
 import '../../data/prayer_alarms.dart';
 import '../../data/prayer_engine.dart';
 import '../../widgets/primitives.dart';
@@ -49,7 +48,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _busy = true;
   SharedPreferences? _prefs;
   Timer? _ticker;
-  String _notified = '';
 
   DateTime _now() => HomeScreen.debugNow?.call() ?? DateTime.now();
 
@@ -101,7 +99,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _day = PrayerEngine.forPlace(place!);
       _busy = false;
     });
-    _syncNotification();
     _syncReminders();
   }
 
@@ -127,34 +124,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// Posts the ongoing "next prayer" line, and re-posts only when the prayer
-  /// it names changes. Android draws the remaining time itself from the
-  /// notification's timestamp, so nothing has to keep running for it to tick.
-  Future<void> _syncNotification() async {
-    final day = _day;
-    final place = _place;
-    if (day == null || place == null) return;
-    final location = tz.getLocation(place.tz);
-    final now = tz.TZDateTime.now(location);
-    for (final e in day.entries) {
-      if (e.at.isAfter(now)) {
-        final key = '${e.nameAr}-${e.at.millisecondsSinceEpoch}';
-        if (key == _notified) return;
-        _notified = key;
-        await NextPrayerNotification.instance
-            .show(prayerNameAr: e.nameAr, at: e.at);
-        return;
-      }
-    }
-    // Past Isha: the next call is tomorrow's Fajr.
-    final tomorrow = PrayerEngine.forPlace(place, onDate: day.day.add(const Duration(days: 1)));
-    final fajr = tomorrow.entries.first;
-    final key = 'غد-${fajr.nameAr}-${fajr.at.millisecondsSinceEpoch}';
-    if (key == _notified) return;
-    _notified = key;
-    await NextPrayerNotification.instance.show(prayerNameAr: 'فجر الغد', at: fajr.at);
-  }
-
   /// Keeps the countdown and the day rollover honest without a rebuild storm.
   void _tick() {
     final day = _day;
@@ -164,11 +133,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final today = tz.TZDateTime.from(now, location);
     if (today.day != day.day.day || today.month != day.day.month) {
       setState(() => _day = PrayerEngine.forPlace(_place!));
-      _syncNotification();
       _syncReminders();
     } else {
       setState(() {});
-      _syncNotification();
     }
   }
 

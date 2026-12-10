@@ -23,6 +23,7 @@ void main() {
     for (final id in <String>[
       'card_app',
       'card_title',
+      'card_date',
       'card_time',
       'card_chrono',
       'card_icon',
@@ -64,5 +65,29 @@ void main() {
     ).readAsStringSync();
     expect(bg.contains('<stroke'), isFalse);
     expect(bg.contains('android:radius'), isFalse);
+  });
+
+  test('exactly one thing posts the shade card', () {
+    // The card was posted twice - once by a Dart notification and once by the
+    // native RemoteViews card - and both rows said the same words. One poster
+    // now: the native card. Any Dart file that posts the next-prayer line again
+    // would bring the second row back.
+    final dart = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'));
+    for (final f in dart) {
+      final text = f.readAsStringSync();
+      expect(text.contains('NextPrayerNotification'), isFalse,
+          reason: '${f.path} posts the shade card a second time');
+    }
+    final kotlin = File(
+      'android/app/src/main/kotlin/app/islam/adhdhin/PrayerCard.kt',
+    ).readAsStringSync();
+    expect(kotlin.contains('nm.notify(ID, n)'), isTrue);
+    // The sweep that clears a card left behind by an older build.
+    final alarms = File('lib/data/prayer_alarms.dart').readAsStringSync();
+    expect(alarms.contains('_sweptKey'), isTrue,
+        reason: 'an old card survives an update unless it is cancelled once');
   });
 }

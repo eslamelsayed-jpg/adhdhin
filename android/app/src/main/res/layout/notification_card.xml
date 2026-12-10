@@ -57,6 +57,20 @@
             android:textColor="#8FB39C"
             android:textSize="11sp" />
 
+        <!-- The Hijri date and the weekday, small and muted, directly under
+             the app name: it is the day the card is telling you about, not a
+             subtitle of the prayer. Filled from the phone's own Umm al-Qura
+             calendar. -->
+        <TextView
+            android:id="@+id/card_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#8FB39C"
+            android:textSize="12sp" />
+
         <TextView
             android:id="@+id/card_title"
             android:layout_width="wrap_content"

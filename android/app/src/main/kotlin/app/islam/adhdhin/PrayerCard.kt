@@ -116,6 +116,9 @@ object PrayerCard {
         val v = RemoteViews(ctx.packageName, R.layout.notification_card)
         v.setTextViewText(R.id.card_app, ctx.getString(R.string.app_name))
         v.setTextViewText(R.id.card_title, "الصلاة القادمة · ${e.prayer}")
+        // The Hijri date and weekday, from the phone's own calendar, so the
+        // card never disagrees with the rest of the phone by a day.
+        v.setTextViewText(R.id.card_date, HijriToday.label())
         v.setTextViewText(R.id.card_time, e.timeLabel)
         // The owner's card carries no muezzin name: badge, prayer, time, and a
         // countdown that ticks in the resting state.

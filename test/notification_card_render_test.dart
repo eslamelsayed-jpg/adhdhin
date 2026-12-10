@@ -34,6 +34,7 @@ const _muted = Color(0xFF8FB39C);
 Widget _card({
   required double width,
   required String prayer,
+  required String dateLabel,
   required String timeLabel,
   required String countdown,
   ui.Image? badge,
@@ -52,7 +53,10 @@ Widget _card({
               Text('أذِّن',
                   style: TextStyle(
                       fontFamily: T.arabic, fontSize: 11, color: _muted)),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
+              Text(dateLabel,
+                  style: TextStyle(
+                      fontFamily: T.arabic, fontSize: 12, color: _muted)),
               Text('الصلاة القادمة · $prayer',
                   style: TextStyle(
                       fontFamily: T.arabic,
@@ -130,6 +134,7 @@ void main() {
                 child: _card(
                   width: 379,
                   prayer: 'العصر',
+                  dateLabel: 'الخميس ١ رجب ١٤٤٨',
                   timeLabel: '2:35 م',
                   // The countdown as the system Chronometer draws it in an
                   // Arabic locale: Arabic-Indic digits, h:mm:ss.
@@ -142,6 +147,7 @@ void main() {
                 child: _card(
                   width: 379,
                   prayer: 'العصر',
+                  dateLabel: 'الخميس ١ رجب ١٤٤٨',
                   timeLabel: '2:35 م',
                   countdown: '٠:٤٧:١٢',
                   badge: badge,
@@ -185,6 +191,7 @@ void main() {
             child: _card(
               width: 296,
               prayer: 'العصر',
+              dateLabel: 'الخميس ١ رجب ١٤٤٨',
               timeLabel: '2:35 م',
               countdown: '١:٢٢:١٣',
             ),
