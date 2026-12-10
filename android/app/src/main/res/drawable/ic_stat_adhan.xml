@@ -8,19 +8,25 @@
   the launcher icon: a coloured square with its own background loses every edge
   and lands as a white blob.
 
-  The shape is the same crescent the app draws on its own screens (BrandMark:
-  one disc with a second disc cut out of it, offset right and up), scaled up to
-  fill the 24dp box so it still reads when Android shrinks it to 18dp. No star,
-  no polygon: he read an eight-point star as the other symbol and asked for it
-  gone.
+  The shape is the app's own crescent, taken from BrandMark's own numbers rather
+  than drawn by eye, scaled up to fill the 24dp box so it still reads when
+  Android shrinks it to 18dp. No star, no polygon: he read an eight-point star
+  as the other symbol and asked for it gone.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!--
+      The same crescent BrandMark draws on the app's own screens, at the same
+      proportions: the lit sliver is a disc of 0.62 of the half-size with a
+      second disc of 0.94 of that radius cut out of it, shifted right by 0.42
+      and up by 0.16 of the radius. Not a generic crescent, ours - scaled up so
+      it fills the 24dp box, because Android shrinks it to 18dp in the shade.
+    -->
     <path
         android:fillColor="#FFFFFFFF"
         android:fillType="evenOdd"
-        android:pathData="M12,12 m-8.4,0 a8.4,8.4 0 1,0 16.8,0 a8.4,8.4 0 1,0 -16.8,0 Z M16.2,10.8 m-8.0,0 a8.0,8.0 0 1,0 16.0,0 a8.0,8.0 0 1,0 -16.0,0 Z" />
+        android:pathData="M12,12 m-10.2,0 a10.2,10.2 0 1,0 20.4,0 a10.2,10.2 0 1,0 -20.4,0 Z M16.28,10.37 m-9.59,0 a9.59,9.59 0 1,0 19.18,0 a9.59,9.59 0 1,0 -19.18,0 Z" />
 </vector>

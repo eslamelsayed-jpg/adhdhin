@@ -33,8 +33,6 @@ object PrayerCard {
     private const val CHANNEL = "next_prayer_card_v1"
     private const val PREFS = "adhdhin_card"
     private const val KEY_QUEUE = "queue"
-    private const val ACCENT = 0xFF1B4D32.toInt()
-
 
     fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -154,7 +152,10 @@ object PrayerCard {
                     ctx.resources, R.drawable.ic_large_badge
                 )
             )
-            .setColor(ACCENT)
+            // No setColor: that is what filled the header's icon circle with
+            // our dark green, so the small icon read as a crescent on a green
+            // disc rather than as the app's own mark on the shade's background.
+
             // Content view only. Setting a big content view as well makes
             // Android treat the card as expandable, which is what put the
             // chevron on it: the owner's card must be readable at rest, with
