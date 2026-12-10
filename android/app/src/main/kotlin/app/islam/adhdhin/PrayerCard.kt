@@ -71,6 +71,7 @@ object PrayerCard {
             o.put("t", e.timeLabel)
             o.put("m", e.muezzin)
             o.put("at", e.at)
+            o.put("i", e.iqamaAt)
             arr.put(o)
         }
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -97,10 +98,16 @@ object PrayerCard {
         // A prayer whose adhan is being called right now: the card says «الآن»
         // for as long as the call lasts, then goes back to the next prayer and
         // its countdown.
-        val calling = queue.lastOrNull { now >= it.at && now < it.at + ADHAN_WINDOW_MS }
-        if (calling != null) {
-            post(ctx, calling, calling = true)
-            armAt(ctx, calling.at + ADHAN_WINDOW_MS, SAFETY_REQUEST)
+        // The window a man actually counts in: the adhan has begun and the
+        // iqama has not. The card counts down to the iqama there, and to the
+        // next prayer everywhere else.
+        val inIqamaWindow = queue.lastOrNull {
+            it.iqama > 0 && now >= it.at && now < it.iqama
+        }
+        if (inIqamaWindow != null) {
+            val calling = now < inIqamaWindow.at + ADHAN_WINDOW_MS
+            post(ctx, inIqamaWindow, calling = calling, countTo = inIqamaWindow.iqama)
+            armAt(ctx, inIqamaWindow.iqama, SAFETY_REQUEST)
             return
         }
         val next = PrayerQueue.next(queue, now)
@@ -129,6 +136,7 @@ object PrayerCard {
                     timeLabel = o.optString("t"),
                     muezzin = o.optString("m"),
                     at = o.optLong("at"),
+                    iqama = o.optLong("i"),
                 )
             }.sortedBy { it.at }
         } catch (e: Exception) {
@@ -151,7 +159,12 @@ object PrayerCard {
      * second with the app closed. The mark rides as the large icon beside the
      * text, the way the card he compared it with does.
      */
-    private fun post(ctx: Context, e: PrayerQueue.Entry, calling: Boolean = false) {
+    private fun post(
+        ctx: Context,
+        e: PrayerQueue.Entry,
+        calling: Boolean = false,
+        countTo: Long? = null,
+    ) {
         ensureChannel(ctx)
         // A card left behind on the old low-importance channel would sit under
         // the new one, which is the second bar he would see.
@@ -160,7 +173,7 @@ object PrayerCard {
                 ?.deleteNotificationChannel(OLD_CHANNEL)
         }
         val base = ChronometerBase.forInstant(
-            at = e.at,
+            at = countTo ?: e.at,
             nowWall = System.currentTimeMillis(),
             nowElapsed = SystemClock.elapsedRealtime(),
         )
@@ -173,7 +186,11 @@ object PrayerCard {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val title = if (calling) "الآن · ${e.prayer}" else "الصلاة القادمة · ${e.prayer}"
+        val title = when {
+            calling -> "الآن · ${e.prayer}"
+            countTo != null -> "الإقامة · ${e.prayer}"
+            else -> "الصلاة القادمة · ${e.prayer}"
+        }
         val b = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_adhan)
             // One app, one mark: the same circular badge every other
@@ -184,7 +201,7 @@ object PrayerCard {
                 )
             )
             .setContentTitle(title)
-            .setContentText(e.timeLabel)
+            .setContentText(countTo?.let { clockLabel(it) } ?: e.timeLabel)
             // The Hijri date and the weekday, from the phone's own calendar, so
             // the card never disagrees with the rest of the phone by a day.
             .setSubText(HijriToday.label())
@@ -221,6 +238,12 @@ object PrayerCard {
      * "now"; the adhan's own notification is not affected.
      */
     private const val ADHAN_WINDOW_MS = 300_000L
+
+    /** A prayer's time on the card, in the phone's Arabic numerals. */
+    private fun clockLabel(at: Long): String {
+        val fmt = java.text.SimpleDateFormat("h:mm a", java.util.Locale("ar", "EG"))
+        return fmt.format(java.util.Date(at))
+    }
 
     private const val SAFETY_DELAY_MS = 120_000L
     private const val SAFETY_REQUEST = 1002

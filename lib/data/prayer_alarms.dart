@@ -574,6 +574,15 @@ class PrayerAlarms {
             timeLabel: _clock(m.at, location),
             muezzin: MuezzinIndex.byId(m.voiceId)?.nameAr ?? '',
             at: m.at,
+            // The iqama the card counts down to between the adhan and the
+            // iqama; zero when this prayer's iqama is off.
+            iqamaAt: AfterAdhan.iqamaOn(prefs)
+                ? m.at.add(
+                    Duration(
+                      minutes: AfterAdhan.iqamaMinutes(prefs, m.prayer),
+                    ),
+                  )
+                : null,
           ),
       PrayerCardEntry(
         prayer: 'الفجر',

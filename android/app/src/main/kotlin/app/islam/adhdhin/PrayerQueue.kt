@@ -15,6 +15,8 @@ object PrayerQueue {
         val timeLabel: String,
         val muezzin: String,
         val at: Long,
+        /** When this prayer's iqama is due; 0 when it is off. */
+        val iqama: Long = 0,
     )
 
     /** The first prayer still ahead of [now], or null when the queue is spent. */

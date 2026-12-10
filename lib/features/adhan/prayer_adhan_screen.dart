@@ -730,7 +730,12 @@ class _IqamaCardState extends State<_IqamaCard> {
             // The time and the countdown are shown whether the iqama is on or
             // off: they are what this prayer's iqama would be, and he should not
             // have to switch it on to find out.
-            _IqamaResult(prayerAr: prayerAr, iqamaAt: _iqamaAt, enabled: on),
+            _IqamaResult(
+              prayerAr: prayerAr,
+              prayerAt: widget.prayerAt,
+              iqamaAt: _iqamaAt,
+              enabled: on,
+            ),
             _PreviewRow(label: 'اسمع الإقامة', onPressed: widget.onPreview),
             if (on) ...[
               Text(
@@ -780,11 +785,16 @@ class _IqamaCardState extends State<_IqamaCard> {
 class _IqamaResult extends StatelessWidget {
   const _IqamaResult({
     required this.prayerAr,
+    required this.prayerAt,
     required this.iqamaAt,
     this.enabled = true,
   });
 
   final String prayerAr;
+
+  /// The prayer's own instant: the window this card counts in runs from it to
+  /// the iqama.
+  final DateTime? prayerAt;
   final DateTime? iqamaAt;
 
   /// Off draws the same time and countdown muted: it is information about this
@@ -808,60 +818,88 @@ class _IqamaResult extends StatelessWidget {
         ),
       );
     }
-    final passed = !at.isAfter(DateTime.now());
+    final now = DateTime.now();
+    final passed = !at.isAfter(now);
+    // The window that matters: the adhan has begun and the iqama has not. The
+    // countdown sits directly under the time, in the same digits the
+    // notification uses, and it moves every second this screen is open.
+    final prayer = prayerAt;
+    final inWindow = enabled &&
+        prayer != null &&
+        !prayer.isAfter(now) &&
+        at.isAfter(now);
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 2),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'وقت الإقامة',
-            style: TextStyle(
-              fontFamily: T.arabic,
-              fontSize: 11.5,
-              color: T.textMuted,
-            ),
+          Row(
+            children: [
+              Text(
+                'وقت الإقامة',
+                style: TextStyle(
+                  fontFamily: T.arabic,
+                  fontSize: 11.5,
+                  color: T.textMuted,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                Countdown.clock(at),
+                style: TextStyle(
+                  fontFamily: T.arabic,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: enabled ? T.gold : T.textMuted,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 6),
-          Text(
-            Countdown.clock(at),
-            style: TextStyle(
-              fontFamily: T.arabic,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: enabled ? T.gold : T.textMuted,
-            ),
-          ),
-          const SizedBox(width: 8),
-          // The remaining time can be long ("بعد ٣ ساعات و ١٢ دقيقة"), so it
-          // takes the space that is left and shortens rather than pushing the
-          // row past the card. With the iqama off there is nothing to count
-          // down to, so the time stands alone rather than claiming it passed.
-          if (enabled)
-            Expanded(
-            child: Text(
-              passed
-                  ? 'انقضت إقامة $prayerAr اليوم'
-                  : 'بعد ${Countdown.remaining(at)}',
-              textAlign: TextAlign.end,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          // Directly under the time: the countdown itself. With the iqama off
+          // there is nothing to count to, so the line is absent rather than
+          // frozen at a number that no longer means anything.
+          if (inWindow)
+            Text(
+              'بعد ${Countdown.remaining(at)}',
+              textAlign: TextAlign.start,
+              style: TextStyle(
+                fontFamily: T.arabic,
+                fontSize: 19,
+                height: 1.5,
+                fontWeight: FontWeight.w700,
+                color: T.gold,
+              ),
+            )
+          else if (enabled && !passed)
+            Text(
+              'بعد ${Countdown.remaining(at)}',
+              textAlign: TextAlign.start,
+              style: TextStyle(
+                fontFamily: T.arabic,
+                fontSize: 13,
+                height: 1.5,
+                fontWeight: FontWeight.w600,
+                color: T.textMuted,
+              ),
+            )
+          else if (enabled && passed)
+            Text(
+              'انقضت إقامة $prayerAr اليوم',
+              textAlign: TextAlign.start,
               style: TextStyle(
                 fontFamily: T.arabic,
                 fontSize: 12,
+                height: 1.5,
                 fontWeight: FontWeight.w600,
-                color: passed ? T.textMuted : T.gold,
+                color: T.textMuted,
               ),
             ),
-          ),
         ],
       ),
     );
   }
 }
 
-/// One preview, drawn the same way on every card: a play mark and what will be
-/// heard. Small enough to sit under a switch without turning the card into a
-/// button bar.
 class _PreviewRow extends StatelessWidget {
   const _PreviewRow({required this.label, required this.onPressed});
 
