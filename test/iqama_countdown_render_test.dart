@@ -24,7 +24,11 @@ Future<void> _fonts() async {
 }
 
 void main() {
-  testWidgets('the iqama card inside the adhan window', (t) async {
+  // Evidence for a human, like the screens: the countdown moves, so a pixel
+  // comparison would fail on the clock rather than on the code. Made with
+  // GOLDENS=1, skipped otherwise.
+  final make = Platform.environment['GOLDENS'] == '1';
+  testWidgets('the iqama card inside the adhan window', skip: !make, (t) async {
     await _fonts();
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 3.0;
