@@ -104,7 +104,8 @@ class PrayerAlarms {
   static const String _reminderChannelId = NotificationLook.reminderChannelId;
   static const int _nextId = 1001;
 
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
   /// The pure part: the pre-adhan and iqama reminders.
@@ -127,35 +128,41 @@ class PrayerAlarms {
       final e = entries[i];
       final pre = preAdhan[e.nameAr] ?? Reminder.off;
       if (pre.on && pre.minutes > 0) {
-        plans.add(AlarmPlan(
-          id: _base + i * 10,
-          at: e.at.subtract(Duration(minutes: pre.minutes)),
-          title: 'اقترب وقت ${e.nameAr}',
-          body: 'بعد ${pre.minutes} دقيقة يدخل وقت ${e.nameAr}.',
-        ));
+        plans.add(
+          AlarmPlan(
+            id: _base + i * 10,
+            at: e.at.subtract(Duration(minutes: pre.minutes)),
+            title: 'اقترب وقت ${e.nameAr}',
+            body: 'بعد ${pre.minutes} دقيقة يدخل وقت ${e.nameAr}.',
+          ),
+        );
       }
       // Sunrise is not a prayer: it gets its own sound at its own moment,
       // shifted by whatever offset he set, and nothing else.
       if (e.nameAr == 'الشروق' && sunriseOn) {
-        plans.add(AlarmPlan(
-          id: _base + i * 10 + 2,
-          at: e.at.add(Duration(minutes: sunriseOffsetMinutes)),
-          title: 'الشروق',
-          body: 'صوت الشروق.',
-          kind: AlarmKind.sunrise,
-          voiceId: sunriseSoundId,
-        ));
+        plans.add(
+          AlarmPlan(
+            id: _base + i * 10 + 2,
+            at: e.at.add(Duration(minutes: sunriseOffsetMinutes)),
+            title: 'الشروق',
+            body: 'صوت الشروق.',
+            kind: AlarmKind.sunrise,
+            voiceId: sunriseSoundId,
+          ),
+        );
       }
       final iqa = iqama[e.nameAr] ?? Reminder.off;
       if (iqamaEnabled && iqa.on && iqa.minutes > 0 && i != 1) {
-        plans.add(AlarmPlan(
-          id: _base + i * 10 + 1,
-          at: e.at.add(Duration(minutes: iqa.minutes)),
-          title: 'الإقامة · ${e.nameAr}',
-          body: 'أقيمت صلاة ${e.nameAr}.',
-          kind: AlarmKind.iqama,
-          voiceId: iqamaVoiceId,
-        ));
+        plans.add(
+          AlarmPlan(
+            id: _base + i * 10 + 1,
+            at: e.at.add(Duration(minutes: iqa.minutes)),
+            title: 'الإقامة · ${e.nameAr}',
+            body: 'أقيمت صلاة ${e.nameAr}.',
+            kind: AlarmKind.iqama,
+            voiceId: iqamaVoiceId,
+          ),
+        );
       }
     }
     return plans;
@@ -177,22 +184,34 @@ class PrayerAlarms {
     for (var i = 0; i < entries.length; i++) {
       final e = entries[i];
       final next = i + 1 < entries.length ? entries[i + 1] : null;
-      out.add(PrayerMoment(
-        id: _base + 500 + i,
-        at: e.at,
-        prayer: e.nameAr,
-        adhan: e.nameAr != 'الشروق' && adhanOn.contains(e.nameAr),
-        nextPrayer: next?.nameAr ?? 'الفجر',
-        nextAt: next?.at ?? nextFajr,
-        voiceId: voiceByPrayer[e.nameAr],
-      ));
+      out.add(
+        PrayerMoment(
+          id: _base + 500 + i,
+          at: e.at,
+          prayer: e.nameAr,
+          adhan: e.nameAr != 'الشروق' && adhanOn.contains(e.nameAr),
+          nextPrayer: next?.nameAr ?? 'الفجر',
+          nextAt: next?.at ?? nextFajr,
+          voiceId: voiceByPrayer[e.nameAr],
+        ),
+      );
     }
     return out;
   }
 
-  static Map<String, Reminder> settingsFrom(SharedPreferences prefs, String kind) {
+  static Map<String, Reminder> settingsFrom(
+    SharedPreferences prefs,
+    String kind,
+  ) {
     final out = <String, Reminder>{};
-    for (final name in const ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء']) {
+    for (final name in const [
+      'الفجر',
+      'الشروق',
+      'الظهر',
+      'العصر',
+      'المغرب',
+      'العشاء',
+    ]) {
       out[name] = Reminder(
         on: prefs.getBool('$kind.$name') ?? false,
         minutes: prefs.getInt('$kind.$name.min') ?? (kind == 'pre' ? 10 : 15),
@@ -208,8 +227,10 @@ class PrayerAlarms {
         android: AndroidInitializationSettings('@drawable/ic_stat_adhan'),
       ),
     );
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await android?.createNotificationChannel(
       const AndroidNotificationChannel(
         _reminderChannelId,
@@ -222,7 +243,16 @@ class PrayerAlarms {
     // The adhan channel carries the sound itself, at alarm volume, so it is
     // heard with the screen off and the phone locked.
     await android?.createNotificationChannel(NotificationLook.adhanChannel);
+    // Both variants exist up front: with the recording when the build has one,
+    // and the text-only one when it does not, so the du'a never arrives on a
+    // channel that promises a sound the package cannot play.
     await android?.createNotificationChannel(NotificationLook.duaChannel());
+    await android?.createNotificationChannel(
+      NotificationLook.duaChannel(withSound: false),
+    );
+    await android?.createNotificationChannel(
+      NotificationLook.iqamaChannelFor('iqama-makkah', withSound: false),
+    );
     // One channel per bundled voice: Android keeps the sound a channel was
     // created with, so the only way a prayer can sound its own muezzin is a
     // channel of its own for each voice.
@@ -292,6 +322,9 @@ class PrayerAlarms {
                   android: NotificationLook.iqama(
                     prayerAr: p.title.replaceAll('الإقامة · ', ''),
                     voiceId: p.voiceId ?? 'iqama-makkah',
+                    withSound: await _hasAudio(
+                      'iqama-${p.voiceId ?? 'iqama-makkah'}',
+                    ),
                   ),
                 )
               : const NotificationDetails(
@@ -342,6 +375,10 @@ class PrayerAlarms {
     );
     final duaOn = AfterAdhan.duaOn(prefs);
     final gap = AfterAdhan.duaGapSeconds(prefs);
+    // Is the du'a recording actually inside this package? The build measures
+    // every bundled file into durations.json, so its absence there is the same
+    // fact as its absence from res/raw.
+    final duaAudio = await _hasAudio('dua-sharawi');
     for (var i = 0; i < moments.length; i++) {
       final m = moments[i];
       await _plugin.cancel(id: m.id);
@@ -380,7 +417,10 @@ class PrayerAlarms {
             body: 'الدعاء بعد أذان ${m.prayer}.',
             scheduledDate: tz.TZDateTime.from(at, location),
             notificationDetails: NotificationDetails(
-              android: NotificationLook.dua(prayerAr: m.prayer),
+              android: NotificationLook.dua(
+                prayerAr: m.prayer,
+                withSound: duaAudio,
+              ),
             ),
             androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           );
@@ -414,13 +454,21 @@ class PrayerAlarms {
     if (_seconds.isEmpty) {
       try {
         final raw = await rootBundle.loadString('assets/data/durations.json');
-        _seconds = (jsonDecode(raw) as Map)
-            .map((k, v) => MapEntry<String, int>('$k', (v as num).round()));
+        _seconds = (jsonDecode(raw) as Map).map(
+          (k, v) => MapEntry<String, int>('$k', (v as num).round()),
+        );
       } catch (_) {
         // No table in this build: the fallback below stands.
       }
     }
     return _seconds[voiceId ?? ''] ?? 180;
+  }
+
+  /// Whether this build carries that recording at all. A missing du'a or iqama
+  /// file must not become a silent alarm: the caller asks first.
+  static Future<bool> _hasAudio(String id) async {
+    await _adhanSeconds(null);
+    return _seconds.containsKey(id);
   }
 
   /// Each prayer's own muezzin, kept only when that voice ships inside the

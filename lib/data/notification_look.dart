@@ -26,14 +26,15 @@ class NotificationLook {
   static const String reminderChannelId = 'prayer_reminders';
   static const String reminderChannelName = 'تذكير الصلاة';
 
-  static const AndroidNotificationChannel nextChannel = AndroidNotificationChannel(
-    nextChannelId,
-    nextChannelName,
-    description: 'شريط دائم يعرض الصلاة القادمة والوقت المتبقي لها.',
-    importance: Importance.low,
-    playSound: false,
-    showBadge: false,
-  );
+  static const AndroidNotificationChannel nextChannel =
+      AndroidNotificationChannel(
+        nextChannelId,
+        nextChannelName,
+        description: 'شريط دائم يعرض الصلاة القادمة والوقت المتبقي لها.',
+        importance: Importance.low,
+        playSound: false,
+        showBadge: false,
+      );
 
   /// Android fixes a channel's sound the first time that channel is created,
   /// so a channel cannot change voice afterwards. Each bundled voice therefore
@@ -61,6 +62,7 @@ class NotificationLook {
   // The du'a after the adhan and the iqama call carry their own sound, so each
   // needs a channel of its own for the same reason the voices do.
   static const String duaChannelId = 'dua_after_adhan_v1';
+  static const String duaChannelIdText = 'dua_after_adhan_text_v1';
   static const String iqamaChannelId = 'iqama_call_v1';
 
   static String sunriseResourceFor(String soundId) =>
@@ -81,115 +83,140 @@ class NotificationLook {
   static AndroidNotificationDetails sunrise({
     required String soundId,
     required String label,
-  }) =>
-      AndroidNotificationDetails(
-        'sunrise_${soundId.replaceAll('-', '_')}_v1',
-        'الشروق',
-        channelDescription: 'صوت طبيعي عند الشروق.',
-        importance: Importance.max,
-        priority: Priority.max,
-        icon: smallIcon,
-      color: accent,
-        colorized: true,
-        largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
-        category: AndroidNotificationCategory.alarm,
-        autoCancel: true,
-        playSound: true,
-        sound: RawResourceAndroidNotificationSound(sunriseResourceFor(soundId)),
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        enableVibration: false,
-        styleInformation: BigTextStyleInformation(
-          'حان وقت الشروق.',
-          contentTitle: label,
-        ),
-      );
+  }) => AndroidNotificationDetails(
+    'sunrise_${soundId.replaceAll('-', '_')}_v1',
+    'الشروق',
+    channelDescription: 'صوت طبيعي عند الشروق.',
+    importance: Importance.max,
+    priority: Priority.max,
+    icon: smallIcon,
+    color: accent,
+    colorized: true,
+    largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+    category: AndroidNotificationCategory.alarm,
+    autoCancel: true,
+    playSound: true,
+    sound: RawResourceAndroidNotificationSound(sunriseResourceFor(soundId)),
+    audioAttributesUsage: AudioAttributesUsage.alarm,
+    enableVibration: false,
+    styleInformation: BigTextStyleInformation(
+      'حان وقت الشروق.',
+      contentTitle: label,
+    ),
+  );
 
-  static AndroidNotificationChannel duaChannel() => const AndroidNotificationChannel(
-        duaChannelId,
+  /// The du'a channel. A channel's sound is fixed when it is created, so a
+  /// build with no du'a recording gets its own silent-channel name rather than
+  /// a channel that claims a sound it does not have. That is the difference
+  /// between a du'a that arrives silently and one that never pretends to speak.
+  static AndroidNotificationChannel duaChannel({bool withSound = true}) =>
+      AndroidNotificationChannel(
+        withSound ? duaChannelId : duaChannelIdText,
         'الدعاء بعد الأذان',
         description: 'الدعاء بعد انتهاء الأذان.',
         importance: Importance.max,
-        playSound: true,
-        sound: RawResourceAndroidNotificationSound('dua'),
-        audioAttributesUsage: AudioAttributesUsage.alarm,
+        playSound: withSound,
+        sound: withSound
+            ? const RawResourceAndroidNotificationSound('dua')
+            : null,
+        audioAttributesUsage: withSound
+            ? AudioAttributesUsage.alarm
+            : AudioAttributesUsage.notification,
         enableVibration: false,
       );
 
   static String iqamaResourceFor(String voiceId) =>
       'iqama_${voiceId.replaceAll('-', '_')}';
 
-  static AndroidNotificationChannel iqamaChannelFor(String voiceId) =>
-      AndroidNotificationChannel(
-        '${iqamaChannelId}_${voiceId.replaceAll('-', '_')}',
-        'الإقامة',
-        description: 'نداء الإقامة في وقتها.',
-        importance: Importance.max,
-        playSound: true,
-        sound: RawResourceAndroidNotificationSound(iqamaResourceFor(voiceId)),
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        enableVibration: true,
-      );
+  static AndroidNotificationChannel iqamaChannelFor(
+    String voiceId, {
+    bool withSound = true,
+  }) => AndroidNotificationChannel(
+    '${iqamaChannelId}_${voiceId.replaceAll('-', '_')}${withSound ? '' : '_text'}',
+    'الإقامة',
+    description: 'نداء الإقامة في وقتها.',
+    importance: Importance.max,
+    playSound: withSound,
+    sound: withSound
+        ? RawResourceAndroidNotificationSound(iqamaResourceFor(voiceId))
+        : null,
+    audioAttributesUsage: withSound
+        ? AudioAttributesUsage.alarm
+        : AudioAttributesUsage.notification,
+    enableVibration: withSound,
+  );
 
-  static AndroidNotificationDetails dua({required String prayerAr}) =>
-      AndroidNotificationDetails(
-        duaChannelId,
-        'الدعاء بعد الأذان',
-        channelDescription: 'الدعاء بعد انتهاء الأذان.',
-        importance: Importance.max,
-        priority: Priority.max,
-        icon: smallIcon,
-      color: accent,
-        colorized: true,
-        largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
-        category: AndroidNotificationCategory.alarm,
-        autoCancel: true,
-        playSound: true,
-        sound: const RawResourceAndroidNotificationSound('dua'),
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        enableVibration: false,
-        styleInformation: BigTextStyleInformation(
-          'الدعاء بعد أذان $prayerAr.',
-          contentTitle: 'دعاء بعد الأذان',
-        ),
-      );
+  static AndroidNotificationDetails dua({
+    required String prayerAr,
+    bool withSound = true,
+  }) => AndroidNotificationDetails(
+    withSound ? duaChannelId : duaChannelIdText,
+    'الدعاء بعد الأذان',
+    channelDescription: 'الدعاء بعد انتهاء الأذان.',
+    importance: Importance.max,
+    priority: Priority.max,
+    icon: smallIcon,
+    color: accent,
+    colorized: true,
+    largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+    category: withSound
+        ? AndroidNotificationCategory.alarm
+        : AndroidNotificationCategory.reminder,
+    autoCancel: true,
+    playSound: withSound,
+    sound: withSound ? const RawResourceAndroidNotificationSound('dua') : null,
+    audioAttributesUsage: withSound
+        ? AudioAttributesUsage.alarm
+        : AudioAttributesUsage.notification,
+    enableVibration: false,
+    styleInformation: BigTextStyleInformation(
+      'الدعاء بعد أذان $prayerAr.',
+      contentTitle: 'دعاء بعد الأذان',
+    ),
+  );
 
   static AndroidNotificationDetails iqama({
     required String prayerAr,
     required String voiceId,
-  }) =>
-      AndroidNotificationDetails(
-        '${iqamaChannelId}_${voiceId.replaceAll('-', '_')}',
-        'الإقامة',
-        channelDescription: 'نداء الإقامة في وقتها.',
-        importance: Importance.max,
-        priority: Priority.max,
-        icon: smallIcon,
-      color: accent,
-        colorized: true,
-        largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
-        category: AndroidNotificationCategory.alarm,
-        fullScreenIntent: true,
-        autoCancel: true,
-        playSound: true,
-        sound: RawResourceAndroidNotificationSound(iqamaResourceFor(voiceId)),
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        enableVibration: true,
-        styleInformation: BigTextStyleInformation(
-          'أقيمت صلاة $prayerAr.',
-          contentTitle: 'الإقامة · $prayerAr',
-        ),
-      );
-
-  static const AndroidNotificationChannel adhanChannel = AndroidNotificationChannel(
-    adhanChannelId,
-    adhanChannelName,
-    description: 'صوت الأذان عند دخول وقت الصلاة.',
+    bool withSound = true,
+  }) => AndroidNotificationDetails(
+    '${iqamaChannelId}_${voiceId.replaceAll('-', '_')}${withSound ? '' : '_text'}',
+    'الإقامة',
+    channelDescription: 'نداء الإقامة في وقتها.',
     importance: Importance.max,
-    playSound: true,
-    sound: RawResourceAndroidNotificationSound('adhan'),
+    priority: Priority.max,
+    icon: smallIcon,
+    color: accent,
+    colorized: true,
+    largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+    category: withSound
+        ? AndroidNotificationCategory.alarm
+        : AndroidNotificationCategory.reminder,
+    fullScreenIntent: withSound,
+    autoCancel: true,
+    playSound: withSound,
+    sound: withSound
+        ? RawResourceAndroidNotificationSound(iqamaResourceFor(voiceId))
+        : null,
     audioAttributesUsage: AudioAttributesUsage.alarm,
     enableVibration: true,
+    styleInformation: BigTextStyleInformation(
+      'أقيمت صلاة $prayerAr.',
+      contentTitle: 'الإقامة · $prayerAr',
+    ),
   );
+
+  static const AndroidNotificationChannel adhanChannel =
+      AndroidNotificationChannel(
+        adhanChannelId,
+        adhanChannelName,
+        description: 'صوت الأذان عند دخول وقت الصلاة.',
+        importance: Importance.max,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound('adhan'),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        enableVibration: true,
+      );
 
   /// The shade line: the prayer that is coming, its time, and the system's own
   /// countdown to it. The countdown is rendered by Android from [at], so it

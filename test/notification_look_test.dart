@@ -39,6 +39,8 @@ void main() {
     expect(NotificationLook.sunrise(soundId: 'sunrise-birds', label: 'الشروق').color, accent);
   });
 
+  _soundlessFallbacks();
+
   test('the next-prayer line is ongoing and not dismissible', () {
     final d = NotificationLook.nextPrayer(
       prayerAr: 'العصر',
@@ -50,5 +52,34 @@ void main() {
     expect(d.onlyAlertOnce, isTrue);
     expect(d.usesChronometer, isTrue);
     expect(d.chronometerCountDown, isTrue);
+  });
+}
+
+/// A build with no du'a recording must not post a notification that promises a
+/// sound it cannot play. The du'a and the iqama fall back to their text-only
+/// channel and say so, instead of arriving silent.
+void _soundlessFallbacks() {
+  test('the du a without a recording is text only, on its own channel', () {
+    final withSound = NotificationLook.dua(prayerAr: 'العصر');
+    final textOnly = NotificationLook.dua(prayerAr: 'العصر', withSound: false);
+    expect(withSound.channelId, NotificationLook.duaChannelId);
+    expect(textOnly.channelId, NotificationLook.duaChannelIdText);
+    expect(textOnly.channelId, isNot(withSound.channelId));
+    expect(textOnly.playSound, isFalse);
+    expect(textOnly.sound, isNull);
+    expect(NotificationLook.duaChannel(withSound: false).playSound, isFalse);
+    expect(NotificationLook.duaChannel(withSound: false).sound, isNull);
+  });
+
+  test('the iqama without a recording is text only and takes no screen', () {
+    final textOnly = NotificationLook.iqama(
+      prayerAr: 'العصر',
+      voiceId: 'iqama-makkah',
+      withSound: false,
+    );
+    expect(textOnly.channelId, endsWith('_text'));
+    expect(textOnly.playSound, isFalse);
+    expect(textOnly.sound, isNull);
+    expect(textOnly.fullScreenIntent, isFalse);
   });
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The notification card's own strings. Kept out of the Flutter side: this
+         layout is drawn by Android, not by Flutter. -->
+    <string name="app_name">أذِّن</string>
+    <string name="card_remaining">الوقت المتبقي</string>
+    <string name="card_next">الصلاة القادمة</string>
+</resources>
