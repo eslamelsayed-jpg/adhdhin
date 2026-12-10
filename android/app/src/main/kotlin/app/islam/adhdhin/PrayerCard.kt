@@ -16,9 +16,10 @@ import org.json.JSONArray
  *
  * Android's own template draws a white card whatever the app asks for, so the
  * card he asked for - our green, our ornament, our text - is a RemoteViews
- * layout of our own. The countdown inside it is a Chronometer: the notification
- * process ticks it from the base time handed over here, so it keeps counting
- * with the app closed, the same way the system template's counter does.
+ * layout of our own. The remaining time is written as Arabic words and refreshed
+ * by an alarm: it was a Chronometer before, and a Chronometer handed a wall-clock
+ * base counts from the wrong timebase, which is how the owner came to see
+ * "4991:01:29" under the prayer name.
  *
  * The card has to name the *next* prayer at every prayer time. A Dart timer
  * cannot do that with the app closed, so the app writes the coming prayer times
@@ -115,12 +116,9 @@ object PrayerCard {
         v.setTextViewText(R.id.card_app, ctx.getString(R.string.app_name))
         v.setTextViewText(R.id.card_title, "الصلاة القادمة · ${e.prayer}")
         v.setTextViewText(R.id.card_time, e.timeLabel)
-        // The owner's card carries no muezzin name: badge, prayer, time,
-        // countdown, nothing else.
-        v.setChronometer(R.id.card_chrono, e.at, null, true)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            v.setChronometerCountDown(R.id.card_chrono, true)
-        }
+        // The owner's card carries no muezzin name: badge, prayer, time, and how
+        // long is left, in words.
+        v.setTextViewText(R.id.card_remaining, Remaining.line(e.at - System.currentTimeMillis()))
 
         val open = PendingIntent.getActivity(
             ctx, 0,
@@ -132,6 +130,13 @@ object PrayerCard {
 
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_adhan)
+            // One app, one mark: the same circular badge every other
+            // notification from this app shows, not the plain small icon alone.
+            .setLargeIcon(
+                android.graphics.BitmapFactory.decodeResource(
+                    ctx.resources, R.drawable.ic_large_badge
+                )
+            )
             .setColor(ACCENT)
             .setCustomContentView(v)
             .setCustomBigContentView(v)
@@ -148,6 +153,29 @@ object PrayerCard {
 
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         nm.notify(ID, n)
+        // The sentence has to stay true while the app is closed, so the next
+        // minute boundary wakes this again. Re-posting is cheap and it never
+        // lets the card sit on a number that has stopped being right.
+        armRefresh(ctx)
+    }
+
+    private const val REFRESH_REQUEST = 1003
+
+    /** Wakes at the next whole minute to rewrite the remaining time. */
+    private fun armRefresh(ctx: Context) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        val now = System.currentTimeMillis()
+        val next = now - (now % 60_000L) + 60_000L
+        val pi = PendingIntent.getBroadcast(
+            ctx, REFRESH_REQUEST,
+            Intent(ctx, PrayerCardReceiver::class.java).setAction(PrayerCardReceiver.ACTION_TICK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        try {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
+        } catch (e: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
+        }
     }
 
     private const val SAFETY_DELAY_MS = 120_000L

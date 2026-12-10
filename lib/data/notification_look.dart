@@ -15,6 +15,12 @@ class NotificationLook {
   /// launcher icon has a background of its own and lands as a white blob.
   static const String smallIcon = 'ic_stat_adhan';
 
+  /// One app, one mark. Every notification this app posts draws the same
+  /// circular أذِّن badge as its large icon; the square launcher art used to
+  /// appear on some of them and the round badge on others, which read as two
+  /// different apps in the shade.
+  static const String largeIcon = 'ic_large_badge';
+
   /// The app's deep green, the same family as the dark screens.
   static const Color accent = Color(0xFF1B4D32);
   static const Color gold = Color(0xFFD9B66A);
@@ -92,7 +98,7 @@ class NotificationLook {
     icon: smallIcon,
     color: accent,
     colorized: true,
-    largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+    largeIcon: const DrawableResourceAndroidBitmap(largeIcon),
     category: AndroidNotificationCategory.alarm,
     autoCancel: true,
     playSound: true,
@@ -158,7 +164,7 @@ class NotificationLook {
     icon: smallIcon,
     color: accent,
     colorized: true,
-    largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+    largeIcon: const DrawableResourceAndroidBitmap(largeIcon),
     category: withSound
         ? AndroidNotificationCategory.alarm
         : AndroidNotificationCategory.reminder,
@@ -188,7 +194,7 @@ class NotificationLook {
     icon: smallIcon,
     color: accent,
     colorized: true,
-    largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+    largeIcon: const DrawableResourceAndroidBitmap(largeIcon),
     category: withSound
         ? AndroidNotificationCategory.alarm
         : AndroidNotificationCategory.reminder,
@@ -273,7 +279,7 @@ class NotificationLook {
       icon: smallIcon,
       color: accent,
       colorized: true,
-      largeIcon: const DrawableResourceAndroidBitmap('ic_notification'),
+      largeIcon: const DrawableResourceAndroidBitmap(largeIcon),
       category: AndroidNotificationCategory.alarm,
       fullScreenIntent: true,
       autoCancel: true,

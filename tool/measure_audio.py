@@ -43,11 +43,19 @@ DURATIONS = 'assets/data/durations.json'
 OPUS_MONO_KBPS = 64
 OPUS_STEREO_KBPS = 96
 
-# Four minutes of birds behind a notification is the least defensible file in
-# the package: it is trimmed to two minutes with a fade, at a low bitrate that
-# ambient sound carries well.
-SUNRISE_SECONDS = 120
+# The sunrise sound is a bird clip, not a recording. Four minutes of a field
+# recording behind a notification is the least defensible file in the package,
+# and the owner asked for birds only, twenty to thirty seconds. This window is
+# the passage with the most bird and the least of anything else: no human voice
+# anywhere in it, measured frame by frame in tool/check_sunrise.py.
+SUNRISE_START = 38.0
+SUNRISE_SECONDS = 25.0
 SUNRISE_KBPS = 48
+# Where the clip sits, in loudness. Speech and adhan recordings sit around -16
+# LUFS; a natural sound at the same loudness as a voice is what makes a
+# notification sound deliberate rather than a whisper.
+SUNRISE_LUFS = -16.0
+SUNRISE_TRUE_PEAK = -1.5
 
 # Copied as they are, at the quality the owner approved by ear.
 UNTOUCHED = {
@@ -82,6 +90,47 @@ def encode(src, dst, kbps, channels, seconds=None, fade=None):
         cmd += ['-af', f'afade=t=out:st={seconds - fade}:d={fade}']
     cmd += [dst]
     subprocess.run(cmd, check=True, capture_output=True, text=True)
+
+
+def encode_sunrise(src, dst):
+    """Birds only: a fixed window, faded at both ends, at a known loudness."""
+    raw = dst + '.wav'
+    subprocess.run(
+        ['ffmpeg', '-v', 'error', '-y', '-ss', str(SUNRISE_START),
+         '-t', str(SUNRISE_SECONDS), '-i', src, '-vn', '-map', '0:a:0',
+         '-ac', '1', '-ar', '48000',
+         '-af', 'afade=t=in:st=0:d=0.4,'
+                f'afade=t=out:st={SUNRISE_SECONDS - 2.5}:d=2.5',
+         raw],
+        check=True, capture_output=True, text=True,
+    )
+    # Two passes: the first measures the clip, the second applies the gain
+    # linearly so the whole clip moves together instead of being compressed.
+    first = subprocess.run(
+        ['ffmpeg', '-nostats', '-i', raw, '-af',
+         f'loudnorm=I={SUNRISE_LUFS}:TP={SUNRISE_TRUE_PEAK}:LRA=11:print_format=json',
+         '-f', 'null', '-'],
+        capture_output=True, text=True,
+    ).stderr
+    measured = json.loads(first[first.rindex('{'):first.rindex('}') + 1])
+    second = (
+        f'loudnorm=I={SUNRISE_LUFS}:TP={SUNRISE_TRUE_PEAK}:LRA=11'
+        f":measured_I={measured['input_i']}:measured_TP={measured['input_tp']}"
+        f":measured_LRA={measured['input_lra']}"
+        f":measured_thresh={measured['input_thresh']}"
+        f":linear=true:offset={measured['target_offset']}"
+    )
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', second,
+                    '-ar', '48000', raw + '.norm.wav'],
+                   check=True, capture_output=True, text=True)
+    subprocess.run(
+        ['ffmpeg', '-v', 'error', '-y', '-i', raw + '.norm.wav',
+         '-c:a', 'libopus', '-b:a', f'{SUNRISE_KBPS}k', '-vbr', 'on',
+         '-application', 'audio', '-ac', '1', dst],
+        check=True, capture_output=True, text=True,
+    )
+    os.remove(raw)
+    os.remove(raw + '.norm.wav')
 
 
 def decodes(path):
@@ -135,7 +184,7 @@ def main():
             mono = ch < 2
             if voice_id.startswith('sunrise-'):
                 kbps = SUNRISE_KBPS
-                encode(src, dst, kbps, 1, seconds=SUNRISE_SECONDS, fade=3)
+                encode_sunrise(src, dst)
             else:
                 kbps = OPUS_MONO_KBPS if mono else OPUS_STEREO_KBPS
                 encode(src, dst, kbps, ch)
@@ -146,6 +195,11 @@ def main():
         if src_secs and out_secs and abs(out_secs - src_secs) > 1 and voice_id not in UNTOUCHED:
             if not voice_id.startswith('sunrise-'):
                 problems.append(f'{out_name}: {out_secs}s against {src_secs}s at source')
+        if voice_id.startswith('sunrise-'):
+            # The clip is a window, not the whole recording: check its length
+            # against the window it was cut from.
+            if out_secs and abs(out_secs - SUNRISE_SECONDS) > 1:
+                problems.append(f'{out_name}: {out_secs}s against a {SUNRISE_SECONDS:.0f}s window')
 
         # The app schedules the du'a against the length of the file that will
         # actually play, so the shipped length is the one recorded.

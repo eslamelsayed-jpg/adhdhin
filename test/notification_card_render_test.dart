@@ -26,17 +26,15 @@ Future<void> _loadFonts() async {
 }
 
 /// A design render of the shade card, built from the same measurements as
-/// `android/app/src/main/res/layout/notification_card.xml`.
+/// `android/app/src/main/res/layout/notification_card.xml`, in the two states
+/// the shade draws it: collapsed on the lock screen, and expanded.
 ///
-/// This is NOT a device capture: Android draws the real card from the XML. This
-/// render exists so the owner can look at the design before a build is spent on
-/// it, with the app's own Arabic font and the same dp values, colours and
-/// hierarchy.
+/// This is NOT a device capture: Android draws the real card from the XML. It
+/// exists so the card can be looked at before a build is spent on it, and so a
+/// change to the remaining-time line can be seen at phone size.
 void main() {
-  testWidgets('render of the next-prayer card', (t) async {
+  testWidgets('render of the next-prayer card, collapsed and expanded', (t) async {
     await _loadFonts();
-    // The badge, decoded up front: a golden captured before the image decoder
-    // has run shows an empty ring.
     ui.Image? badge;
     await t.runAsync(() async {
       final bytes = File(
@@ -46,20 +44,22 @@ void main() {
       badge = (await codec.getNextFrame()).image;
     });
     t.view.devicePixelRatio = 3;
-    t.view.physicalSize = const Size(411 * 3, 200 * 3);
+    t.view.physicalSize = const Size(411 * 3, 380 * 3);
     addTearDown(t.view.reset);
 
-    // Straight from the badge: a green a shade deeper than the badge's disc,
-    // the badge's own gold, and the muted green of its rim.
     const green = Color(0xFF173F29);
     const stroke = Color(0xFF3E7A56);
     const gold = Color(0xFFD9B66A);
     const muted = Color(0xFF8FB39C);
 
-    Widget card = Directionality(
-      textDirection: TextDirection.rtl,
-      child: Container(
-        width: 411,
+    Widget card({
+      required String prayer,
+      required String timeLabel,
+      required String remaining,
+      bool expanded = false,
+    }) {
+      return Container(
+        width: 379,
         padding: const EdgeInsets.fromLTRB(10, 11, 14, 11),
         decoration: BoxDecoration(
           color: green,
@@ -77,29 +77,35 @@ void main() {
                       style: TextStyle(
                           fontFamily: T.arabic, fontSize: 10, color: muted)),
                   const SizedBox(height: 1),
-                  Text('الصلاة القادمة · الظهر',
+                  Text('الصلاة القادمة · $prayer',
                       style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: Colors.white)),
                   const SizedBox(height: 1),
-                  Text('11:49 ص',
+                  Text(timeLabel,
                       style: TextStyle(
                           fontFamily: T.arabic, fontSize: 14, color: gold)),
                   const SizedBox(height: 4),
-                  Text('02:14:07',
-                      textDirection: TextDirection.ltr,
+                  Text(remaining,
                       style: TextStyle(
                           fontFamily: T.arabic,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: gold)),
+                  if (expanded) ...[
+                    const SizedBox(height: 6),
+                    Text('اضغط لفتح أذِّن',
+                        style: TextStyle(
+                            fontFamily: T.arabic,
+                            fontSize: 11,
+                            color: muted)),
+                  ],
                 ],
               ),
             ),
             const SizedBox(width: 10),
-            // The app's own badge, with the gold hairline the layout uses.
             Container(
               width: 64,
               height: 64,
@@ -108,23 +114,61 @@ void main() {
                 shape: BoxShape.circle,
                 border: Border.all(color: gold.withValues(alpha: 0.7), width: 1),
               ),
-              child: ClipOval(
-                child: RawImage(image: badge, fit: BoxFit.cover),
-              ),
+              child: ClipOval(child: RawImage(image: badge, fit: BoxFit.cover)),
             ),
           ],
         ),
-      ),
-    );
+      );
+    }
+
+    // The shade's own surface, so the card is seen against what it sits on.
+    Widget shade(String label, Widget child) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6, right: 4),
+                child: Text(label,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                        fontFamily: T.arabic,
+                        fontSize: 11,
+                        color: const Color(0xFF6B6B6B))),
+              ),
+              child,
+            ],
+          ),
+        );
 
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: const Color(0xFFE9E4DA),
-          body: Center(
-            child: Padding(padding: const EdgeInsets.all(16), child: card),
+          backgroundColor: const Color(0xFFEDE8E0),
+          body: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              shade(
+                'مطوي · شاشة القفل',
+                card(
+                  prayer: 'العصر',
+                  timeLabel: '2:35 م',
+                  remaining: 'بعد ٤٧ دقيقة',
+                ),
+              ),
+              shade(
+                'موسّع',
+                card(
+                  prayer: 'العصر',
+                  timeLabel: '2:35 م',
+                  remaining: 'بعد ٤٧ دقيقة',
+                  expanded: true,
+                ),
+              ),
+            ],
           ),
         ),
       ),

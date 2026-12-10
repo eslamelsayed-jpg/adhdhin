@@ -6,9 +6,10 @@
   Direction is rtl: this is an Arabic app, so the text column starts on the
   right and the ornament sits at the end, on the left. Every line is single
   line with an ellipsis, so a narrow screen shortens a line instead of cutting
-  the card. The countdown is a Chronometer, ticked by the notification process
-  from the base time the app hands over, so it keeps counting with the app
-  closed.
+  the card. The remaining time is a sentence, not a counter: it is written as
+  Arabic words (بعد ٤٧ دقيقة) and refreshed by an alarm, because a Chronometer
+  given a wall-clock base counts from the wrong timebase and printed hours that
+  made no sense.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -65,10 +66,12 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <Chronometer
-                android:id="@+id/card_chrono"
+            <TextView
+                android:id="@+id/card_remaining"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:textColor="#D9B66A"
                 android:textSize="15sp"
                 android:textStyle="bold" />
