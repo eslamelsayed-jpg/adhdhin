@@ -187,7 +187,7 @@ class NotificationLook {
   }) {
     final bundled = voiceId != null && voiceId.isNotEmpty;
     return AndroidNotificationDetails(
-      bundled ? adhanChannelIdFor(voiceId!) : adhanChannelId,
+      bundled ? adhanChannelIdFor(voiceId) : adhanChannelId,
       adhanChannelName,
       channelDescription: 'صوت الأذان عند دخول وقت الصلاة.',
       importance: Importance.max,
@@ -200,7 +200,7 @@ class NotificationLook {
       autoCancel: true,
       playSound: true,
       sound: RawResourceAndroidNotificationSound(
-        bundled ? adhanResourceFor(voiceId!) : 'adhan',
+        bundled ? adhanResourceFor(voiceId) : 'adhan',
       ),
       audioAttributesUsage: AudioAttributesUsage.alarm,
       enableVibration: true,
