@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/countdown.dart';
 import '../../core/tokens.dart';
 import '../../data/adhan_player.dart';
 import '../../data/after_adhan.dart';
@@ -17,9 +20,18 @@ import 'adhan_playing_screen.dart';
 /// The choice is stored per prayer, so Fajr can be called by one muezzin and
 /// Isha by another, which is how people actually want it.
 class PrayerAdhanScreen extends StatefulWidget {
-  const PrayerAdhanScreen({super.key, required this.prayerNameAr});
+  const PrayerAdhanScreen({
+    super.key,
+    required this.prayerNameAr,
+    this.at,
+  });
 
   final String prayerNameAr;
+
+  /// This prayer's instant for today, the same value the shade card counts down
+  /// to. The iqama time and its countdown are derived from it, so the screen
+  /// and the card cannot disagree.
+  final DateTime? at;
 
   @override
   State<PrayerAdhanScreen> createState() => _PrayerAdhanScreenState();
@@ -360,6 +372,7 @@ class _PrayerAdhanScreenState extends State<PrayerAdhanScreen> {
                     const SizedBox(height: 10),
                     _IqamaCard(
                       prayerAr: widget.prayerNameAr,
+                      prayerAt: widget.at,
                       on: _iqamaOn,
                       minutes: _iqamaMinutes,
                       onChanged: _setIqamaOn,
@@ -580,9 +593,10 @@ class _DuaCard extends StatelessWidget {
 
 /// The iqama: one switch for the feature, and this prayer's own gap in
 /// minutes, because the gap is what differs between prayers.
-class _IqamaCard extends StatelessWidget {
+class _IqamaCard extends StatefulWidget {
   const _IqamaCard({
     required this.prayerAr,
+    required this.prayerAt,
     required this.on,
     required this.minutes,
     required this.onChanged,
@@ -590,13 +604,49 @@ class _IqamaCard extends StatelessWidget {
   });
 
   final String prayerAr;
+  final DateTime? prayerAt;
   final bool on;
   final int minutes;
   final ValueChanged<bool> onChanged;
   final ValueChanged<int> onMinutes;
 
   @override
+  State<_IqamaCard> createState() => _IqamaCardState();
+}
+
+class _IqamaCardState extends State<_IqamaCard> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    // One tick a second while the screen is open: the countdown has to move,
+    // or it is a number pretending to be a clock.
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  /// The iqama's instant, from this prayer's own instant and the chosen gap.
+  DateTime? get _iqamaAt {
+    final at = widget.prayerAt;
+    if (at == null) return null;
+    return at.add(Duration(minutes: widget.minutes));
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final on = widget.on;
+    final minutes = widget.minutes;
+    final prayerAr = widget.prayerAr;
+    final onChanged = widget.onChanged;
+    final onMinutes = widget.onMinutes;
     final choices = prayerAr == 'الفجر'
         ? const [15, 20, 25, 30]
         : const [5, 10, 15, 20];
@@ -642,6 +692,7 @@ class _IqamaCard extends StatelessWidget {
               ],
             ),
             if (on) ...[
+              _IqamaResult(prayerAr: prayerAr, iqamaAt: _iqamaAt),
               Text(
                 'إقامة $prayerAr بعد الأذان بـ',
                 style: TextStyle(
@@ -674,6 +725,77 @@ class _IqamaCard extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// What the rule produces, which is what a person actually wants at the moment
+/// they are choosing the gap: the iqama's own time, and how long is left.
+///
+/// Both come from [iqamaAt], which is this prayer's instant plus the chosen
+/// minutes - the same instant the shade card counts down to - so the screen and
+/// the card can never show two different iqamas. When there is nothing to count
+/// to, it says so instead of showing a zero or yesterday's time.
+class _IqamaResult extends StatelessWidget {
+  const _IqamaResult({required this.prayerAr, required this.iqamaAt});
+
+  final String prayerAr;
+  final DateTime? iqamaAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final at = iqamaAt;
+    if (at == null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 6, bottom: 2),
+        child: Text(
+          'وقت صلاة $prayerAr غير معروف لهذا اليوم، فلا وقت إقامة يُحسب.',
+          style: TextStyle(
+            fontFamily: T.arabic,
+            fontSize: 11.5,
+            height: 1.5,
+            color: T.textMuted,
+          ),
+        ),
+      );
+    }
+    final passed = !at.isAfter(DateTime.now());
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 2),
+      child: Row(
+        children: [
+          Text(
+            'وقت الإقامة',
+            style: TextStyle(
+              fontFamily: T.arabic,
+              fontSize: 11.5,
+              color: T.textMuted,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            Countdown.clock(at),
+            style: TextStyle(
+              fontFamily: T.arabic,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: T.gold,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            passed
+                ? 'انقضت إقامة $prayerAr اليوم'
+                : 'بعد ${Countdown.remaining(at)}',
+            style: TextStyle(
+              fontFamily: T.arabic,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: passed ? T.textMuted : T.gold,
+            ),
+          ),
+        ],
       ),
     );
   }

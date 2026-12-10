@@ -230,7 +230,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         MaterialPageRoute<void>(
           builder: (_) => e.nameAr == AdhanSettings.sunrise
               ? const SunriseScreen()
-              : PrayerAdhanScreen(prayerNameAr: e.nameAr),
+              : PrayerAdhanScreen(prayerNameAr: e.nameAr, at: e.at),
         ),
       ),
       child: Padding(
