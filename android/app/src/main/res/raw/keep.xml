@@ -7,4 +7,4 @@
   and Android plays silence. Keep them by name.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/adhan,@drawable/ic_notification" />
+    tools:keep="@raw/adhan,@raw/adhan_*,@drawable/ic_notification" />

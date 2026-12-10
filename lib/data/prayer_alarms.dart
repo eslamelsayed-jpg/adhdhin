@@ -2,6 +2,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'adhan_settings.dart';
+import 'muezzins.dart';
 import 'notification_look.dart';
 import 'prayer_engine.dart';
 
@@ -34,6 +36,7 @@ class PrayerMoment {
     required this.adhan,
     required this.nextPrayer,
     required this.nextAt,
+    this.voiceId,
   });
 
   final int id;
@@ -45,6 +48,12 @@ class PrayerMoment {
   final bool adhan;
   final String nextPrayer;
   final DateTime nextAt;
+
+  /// The voice chosen for this prayer, when that voice is bundled: the sound
+  /// the alarm plays is this prayer's own muezzin, not one shared recording.
+  /// Null for a prayer with no call, and for a voice that is still online,
+  /// which has no file inside the APK to sound.
+  final String? voiceId;
 
   @override
   String toString() => '$prayer @ $at -> $nextPrayer${adhan ? ' +adhan' : ''}';
@@ -128,6 +137,7 @@ class PrayerAlarms {
     required List<PrayerEntry> entries,
     required DateTime nextFajr,
     required Set<String> adhanOn,
+    Map<String, String> voiceByPrayer = const <String, String>{},
   }) {
     final out = <PrayerMoment>[];
     for (var i = 0; i < entries.length; i++) {
@@ -140,6 +150,7 @@ class PrayerAlarms {
         adhan: e.nameAr != 'الشروق' && adhanOn.contains(e.nameAr),
         nextPrayer: next?.nameAr ?? 'الفجر',
         nextAt: next?.at ?? nextFajr,
+        voiceId: voiceByPrayer[e.nameAr],
       ));
     }
     return out;
@@ -177,6 +188,20 @@ class PrayerAlarms {
     // The adhan channel carries the sound itself, at alarm volume, so it is
     // heard with the screen off and the phone locked.
     await android?.createNotificationChannel(NotificationLook.adhanChannel);
+    // One channel per bundled voice: Android keeps the sound a channel was
+    // created with, so the only way a prayer can sound its own muezzin is a
+    // channel of its own for each voice.
+    try {
+      final voices = await MuezzinIndex.load();
+      for (final m in voices) {
+        if (!m.bundled) continue;
+        await android?.createNotificationChannel(
+          NotificationLook.adhanChannelFor(m.id),
+        );
+      }
+    } catch (_) {
+      // No voice index (tests): the shared channel still exists.
+    }
     await android?.requestNotificationsPermission();
     // Without this the system may slide an alarm by minutes or drop it, which
     // is what "the adhan did not sound" looks like from the outside.
@@ -258,6 +283,7 @@ class PrayerAlarms {
       entries: day.entries,
       nextFajr: tomorrow,
       adhanOn: on,
+      voiceByPrayer: await _bundledVoicesFor(day.entries, prefs),
     );
     for (final m in moments) {
       await _plugin.cancel(id: m.id);
@@ -270,7 +296,10 @@ class PrayerAlarms {
           body: 'حان وقت ${m.prayer}.',
           scheduledDate: when,
           notificationDetails: NotificationDetails(
-            android: NotificationLook.adhan(prayerAr: m.prayer),
+            android: NotificationLook.adhan(
+              prayerAr: m.prayer,
+              voiceId: m.voiceId,
+            ),
           ),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         );
@@ -292,6 +321,27 @@ class PrayerAlarms {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
     }
+  }
+
+  /// Each prayer's own muezzin, kept only when that voice ships inside the
+  /// APK. An online voice has no raw resource to sound, so it falls back to the
+  /// shipped recording rather than to silence.
+  static Future<Map<String, String>> _bundledVoicesFor(
+    List<PrayerEntry> entries,
+    SharedPreferences prefs,
+  ) async {
+    final out = <String, String>{};
+    try {
+      final voices = await MuezzinIndex.load();
+      for (final e in entries) {
+        final id = AdhanSettings.voiceId(prefs, e.nameAr, voices);
+        final m = MuezzinIndex.byId(id);
+        if (m != null && m.bundled) out[e.nameAr] = m.id;
+      }
+    } catch (_) {
+      // No index: every prayer uses the shared recording.
+    }
+    return out;
   }
 
   static String _clock(DateTime at, tz.Location location) {

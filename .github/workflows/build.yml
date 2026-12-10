@@ -32,12 +32,21 @@ jobs:
       # a notification can only sound a file that is inside the APK. The
       # recording is never committed, so it is copied here from the voices the
       # step above fetched.
-      - name: Put the adhan and the icon where Android can use them
+      - name: Put every bundled adhan and the icon where Android can use them
         run: |
           mkdir -p android/app/src/main/res/raw android/app/src/main/res/drawable
-          cp assets/audio/makkah-haram.mp3 android/app/src/main/res/raw/adhan.mp3
           cp assets/branding/app_icon_square.png android/app/src/main/res/drawable/ic_notification.png
-          ls -l android/app/src/main/res/raw/adhan.mp3 android/app/src/main/res/drawable/ic_notification.png
+          # The fallback sound, for a prayer whose chosen voice is still online
+          # and therefore has no file inside the package.
+          cp assets/audio/makkah-haram.mp3 android/app/src/main/res/raw/adhan.mp3
+          # One raw resource per bundled voice: the notification plays the
+          # muezzin chosen for that prayer, not one shared recording.
+          for f in assets/audio/*.mp3; do
+            id=$(basename "$f" .mp3)
+            case "$id" in qiyam-*|sunrise-*) continue;; esac
+            cp "$f" "android/app/src/main/res/raw/adhan_${id//-/_}.mp3"
+          done
+          ls -l android/app/src/main/res/raw/ | head -40
       - run: flutter build apk --release --target-platform android-arm64
       - name: Size report
         run: |

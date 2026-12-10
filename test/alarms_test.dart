@@ -1,5 +1,6 @@
 // The reminder arithmetic, tested without a notification platform: what the
 // phone is told to raise, and when.
+import 'package:adhdhin/data/notification_look.dart';
 import 'package:adhdhin/data/prayer_alarms.dart';
 import 'package:adhdhin/data/prayer_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,6 +109,33 @@ void main() {
       );
       expect(moments[0].adhan, isTrue);
       expect(moments[2].adhan, isFalse);
+    });
+
+    test('each prayer carries its own voice, and a prayer without one is null', () {
+      final moments = PrayerAlarms.momentsFor(
+        entries: entries,
+        nextFajr: nextFajr,
+        adhanOn: {'الفجر', 'الظهر'},
+        voiceByPrayer: {'الفجر': 'nasr-qatami', 'الظهر': 'makkah-haram'},
+      );
+      expect(moments[0].voiceId, 'nasr-qatami');
+      expect(moments[2].voiceId, 'makkah-haram');
+      expect(moments[3].voiceId, isNull);
+    });
+
+    test('a voice owns its own channel and its own raw resource', () {
+      expect(
+        NotificationLook.adhanChannelIdFor('nasr-qatami'),
+        isNot(NotificationLook.adhanChannelIdFor('makkah-haram')),
+      );
+      expect(
+        NotificationLook.adhanResourceFor('nasr-qatami'),
+        'adhan_nasr_qatami',
+      );
+      expect(
+        NotificationLook.adhanResourceFor('abdulbasit'),
+        'adhan_abdulbasit',
+      );
     });
 
     test('the rollover names the next prayer from the same table', () {

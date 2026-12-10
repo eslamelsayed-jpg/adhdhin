@@ -30,6 +30,29 @@ class NotificationLook {
     showBadge: false,
   );
 
+  /// Android fixes a channel's sound the first time that channel is created,
+  /// so a channel cannot change voice afterwards. Each bundled voice therefore
+  /// owns a channel of its own, named after it, and the sound inside it is that
+  /// voice's own recording. [adhanChannel] stays as the channel for a voice
+  /// that is not bundled, which sounds the recording shipped as `adhan`.
+  static String adhanResourceFor(String voiceId) =>
+      'adhan_${voiceId.replaceAll('-', '_')}';
+
+  static String adhanChannelIdFor(String voiceId) =>
+      'adhan_${voiceId.replaceAll('-', '_')}_v2';
+
+  static AndroidNotificationChannel adhanChannelFor(String voiceId) =>
+      AndroidNotificationChannel(
+        adhanChannelIdFor(voiceId),
+        adhanChannelName,
+        description: 'صوت الأذان عند دخول وقت الصلاة.',
+        importance: Importance.max,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(adhanResourceFor(voiceId)),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        enableVibration: true,
+      );
+
   static const AndroidNotificationChannel adhanChannel = AndroidNotificationChannel(
     adhanChannelId,
     adhanChannelName,
@@ -79,9 +102,13 @@ class NotificationLook {
   }
 
   /// The adhan itself, at the prayer's minute, over the lock screen.
-  static AndroidNotificationDetails adhan({required String prayerAr}) {
+  static AndroidNotificationDetails adhan({
+    required String prayerAr,
+    String? voiceId,
+  }) {
+    final bundled = voiceId != null && voiceId.isNotEmpty;
     return AndroidNotificationDetails(
-      adhanChannelId,
+      bundled ? adhanChannelIdFor(voiceId!) : adhanChannelId,
       adhanChannelName,
       channelDescription: 'صوت الأذان عند دخول وقت الصلاة.',
       importance: Importance.max,
@@ -93,7 +120,9 @@ class NotificationLook {
       fullScreenIntent: true,
       autoCancel: true,
       playSound: true,
-      sound: const RawResourceAndroidNotificationSound('adhan'),
+      sound: RawResourceAndroidNotificationSound(
+        bundled ? adhanResourceFor(voiceId!) : 'adhan',
+      ),
       audioAttributesUsage: AudioAttributesUsage.alarm,
       enableVibration: true,
       styleInformation: BigTextStyleInformation(
